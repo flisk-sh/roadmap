@@ -1,13 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Fetches live signals for every tool with a `repo`: stars, archived flag, last push and the
-# latest release date. Writes _data/github.json, which the site shows next to the hand-written
-# data, and _data/skill_repos.json with the stars of every repo a skill comes from.
-# CI runs this before each build and once a week, so the numbers stay fresh.
+# Fetches live signals for every tool with a repo and every skill source. CI caches the completed
+# snapshots for the current week and catalog, so a warm pull request does not call GitHub.
 #   GITHUB_TOKEN=... ruby scripts/fetch-github.rb
-# Needs Ruby 2.6 or newer and nothing else. Without a token, GitHub allows 60 calls an hour,
-# which is not enough; the script then stops and keeps the old file.
 require "json"
 require "net/http"
 require "time"
@@ -16,18 +12,61 @@ require "yaml"
 ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "_data/github.json")
 TOKEN = ENV["GITHUB_TOKEN"].to_s
+API = URI("https://api.github.com")
+WORKERS = 4
+RateLimited = Class.new(StandardError)
 
-def get(path, hops = 0)
-  uri = URI(path.start_with?("http") ? path : "https://api.github.com#{path}")
+def get(http, uri, hops = 0)
   req = Net::HTTP::Get.new(uri)
   req["Accept"] = "application/vnd.github+json"
   req["User-Agent"] = "flisk-roadmap"
-  req["Authorization"] = "Bearer #{TOKEN}" unless TOKEN.empty?
-  res = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 20) { |h| h.request(req) }
-  # A renamed or moved repo answers 301 with its new address.
-  return get(res["location"], hops + 1) if [301, 302, 307].include?(res.code.to_i) && res["location"] && hops < 3
-  return [res.code.to_i, nil] unless res.code.to_i == 200
-  [200, JSON.parse(res.body)]
+  req["Authorization"] = "Bearer #{TOKEN}"
+  res = http.request(req)
+  code = res.code.to_i
+  if code == 429 || (code == 403 && (res["retry-after"] || res["x-ratelimit-remaining"] == "0" || /rate limit/i.match?(res.body)))
+    raise RateLimited, "GitHub rate limit (HTTP #{code}); keeping the previous snapshots."
+  end
+
+  # The connection is only for GitHub's API. Renamed repositories redirect within this origin.
+  if [301, 302, 307].include?(code) && res["location"] && hops < 3
+    target = URI.join(uri, res["location"])
+    return get(http, target, hops + 1) if target.is_a?(URI::HTTPS) && target.host == API.host && target.port == API.port
+  end
+  [code, code == 200 ? JSON.parse(res.body) : nil]
+end
+
+def fetch_in_order(items)
+  return [] if items.empty?
+
+  limited = Queue.new
+  chunk_size = (items.length + WORKERS - 1) / WORKERS
+  jobs = items.each_slice(chunk_size).map do |chunk|
+    Thread.new do
+      Net::HTTP.start(API.host, API.port, use_ssl: true, open_timeout: 10, read_timeout: 20) do |http|
+        fetch = lambda do |path|
+          raise RateLimited, "GitHub collection already stopped." unless limited.empty?
+          get(http, URI.join(API, path))
+        end
+        chunk.map { |item| yield item, fetch }
+      end
+    rescue RateLimited => error
+      limited << error
+      []
+    end
+  end
+  results = jobs.flat_map(&:value)
+  raise limited.pop unless limited.empty?
+
+  results
+end
+
+def metadata(repo)
+  { "stars" => repo["stargazers_count"], "archived" => repo["archived"], "pushed" => repo["pushed_at"] }
+end
+
+# Missing repositories or releases can be expected. Temporary or access errors should not be cached.
+def cacheable?(code)
+  [200, 404, 410, 451].include?(code)
 end
 
 if TOKEN.empty?
@@ -35,37 +74,50 @@ if TOKEN.empty?
   exit 0
 end
 
-tools = Dir[File.join(ROOT, "_data/tools/*.yml")].flat_map { |f| YAML.load_file(f) }
-out = {}
-failed = 0
-tools.each do |t|
-  next unless t["repo"]
-  code, repo = get("/repos/#{t['repo']}")
-  if code != 200
-    failed += 1
-    warn "#{t['id']}: #{t['repo']} answered #{code}"
-    next
+begin
+  tools = Dir[File.join(ROOT, "_data/tools/*.yml")].flat_map { |f| YAML.load_file(f) }.select { |tool| tool["repo"] }
+  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  tool_rows = fetch_in_order(tools) do |tool, fetch|
+    code, repo = fetch.call("/repos/#{tool['repo']}")
+    release_code, release = fetch.call("/repos/#{tool['repo']}/releases/latest") if code == 200
+    [tool, code, repo, release_code, release]
   end
-  _, rel = get("/repos/#{t['repo']}/releases/latest")
-  out[t["id"]] = {
-    "stars" => repo["stargazers_count"],
-    "archived" => repo["archived"],
-    "pushed" => repo["pushed_at"],
-    "release" => rel && rel["published_at"],
-    "version" => rel && rel["tag_name"]
-  }
-end
+  tool_elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start
+  out = {}
+  failed = 0
+  cacheable = true
+  tool_rows.each do |tool, code, repo, release_code, release|
+    cacheable &&= cacheable?(code) && (release_code.nil? || cacheable?(release_code))
+    if code != 200
+      failed += 1
+      warn "#{tool['id']}: #{tool['repo']} answered #{code}"
+      next
+    end
+    out[tool["id"]] = metadata(repo).merge("release" => release && release["published_at"], "version" => release && release["tag_name"])
+  end
+  out = { "fetched" => Time.now.utc.iso8601, "tools" => out }
 
-out = { "fetched" => Time.now.utc.iso8601, "tools" => out }
-File.write(OUT, JSON.pretty_generate(out) + "\n")
-puts "#{out['tools'].size} tool repos fetched, #{failed} failed"
+  sources = Dir[File.join(ROOT, "_data/skills/*.yml")].flat_map { |f| YAML.load_file(f) || [] }.map { |s| s["source"] }.compact.uniq
+  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  skill_rows = fetch_in_order(sources) do |source, fetch|
+    [source, *fetch.call("/repos/#{source}")]
+  end
+  skill_elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start
+  repos = {}
+  skill_rows.each do |source, code, repo|
+    cacheable &&= cacheable?(code)
+    next warn("skill source #{source}: #{code}") unless code == 200
 
-sources = Dir[File.join(ROOT, "_data/skills/*.yml")].flat_map { |f| YAML.load_file(f) || [] }.map { |s| s["source"] }.compact.uniq
-repos = {}
-sources.each do |src|
-  code, repo = get("/repos/#{src}")
-  next warn("skill source #{src}: #{code}") unless code == 200
-  repos[src] = { "stars" => repo["stargazers_count"], "archived" => repo["archived"], "pushed" => repo["pushed_at"] }
+    repos[source] = metadata(repo)
+  end
+
+  File.write(OUT, JSON.pretty_generate(out) + "\n")
+  File.write(File.join(ROOT, "_data/skill_repos.json"), JSON.pretty_generate({ "fetched" => Time.now.utc.iso8601, "repos" => repos }) + "\n")
+  puts format("%d tool repos fetched in %.1fs, %d failed", out["tools"].size, tool_elapsed, failed)
+  puts format("%d skill repos fetched in %.1fs", repos.size, skill_elapsed)
+  if cacheable && ENV["GITHUB_OUTPUT"]
+    File.open(ENV["GITHUB_OUTPUT"], "a") { |file| file.puts "cacheable=true" }
+  end
+rescue RateLimited => error
+  warn error.message
 end
-File.write(File.join(ROOT, "_data/skill_repos.json"), JSON.pretty_generate({ "fetched" => Time.now.utc.iso8601, "repos" => repos }) + "\n")
-puts "#{repos.size} skill repos fetched"
