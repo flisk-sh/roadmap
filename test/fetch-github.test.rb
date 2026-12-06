@@ -40,6 +40,8 @@ class FetchGithubTest < Minitest::Test
           Response.new("404", "", {})
         when "/repos/demo/temporarily-unavailable/releases/latest"
           Response.new("503", "", {})
+        when "/repos/demo/denied"
+          Response.new("403", "", { "x-ratelimit-remaining" => "200" })
         when "/repos/demo/limited"
           Response.new("403", "", { "x-ratelimit-remaining" => "0" })
         when %r{/releases/latest\z}
@@ -116,6 +118,22 @@ class FetchGithubTest < Minitest::Test
       assert_operator peak, :<=, 4
       assert_operator log.count("open"), :<=, 8
       assert_includes File.read(output), "cacheable=true"
+    end
+  end
+
+  def test_can_cache_healthy_results_when_one_repo_is_denied
+    fixture(%w[denied healthy], %w[denied healthy]) do |data, _log, output, _stdout, _stderr, status|
+      assert status.success?
+      assert_equal ["healthy"], JSON.parse(File.read(File.join(data, "github.json")))["tools"].keys
+      assert_equal ["demo/healthy"], JSON.parse(File.read(File.join(data, "skill_repos.json")))["repos"].keys
+      assert_includes File.read(output), "cacheable=true"
+    end
+  end
+
+  def test_does_not_cache_when_a_nonempty_catalog_returns_no_data
+    fixture(%w[denied], %w[denied]) do |_data, _log, output, _stdout, _stderr, status|
+      assert status.success?
+      refute File.exist?(output)
     end
   end
 

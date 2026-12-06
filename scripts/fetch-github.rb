@@ -64,9 +64,9 @@ def metadata(repo)
   { "stars" => repo["stargazers_count"], "archived" => repo["archived"], "pushed" => repo["pushed_at"] }
 end
 
-# Missing repositories or releases can be expected. Temporary or access errors should not be cached.
+# GitHub can deny access to individual repositories even while the rest of the catalog is readable.
 def cacheable?(code)
-  [200, 404, 410, 451].include?(code)
+  [200, 403, 404, 410, 451].include?(code)
 end
 
 if TOKEN.empty?
@@ -115,7 +115,9 @@ begin
   File.write(File.join(ROOT, "_data/skill_repos.json"), JSON.pretty_generate({ "fetched" => Time.now.utc.iso8601, "repos" => repos }) + "\n")
   puts format("%d tool repos fetched in %.1fs, %d failed", out["tools"].size, tool_elapsed, failed)
   puts format("%d skill repos fetched in %.1fs", repos.size, skill_elapsed)
-  if cacheable && ENV["GITHUB_OUTPUT"]
+  has_tool_data = tools.empty? || !out["tools"].empty?
+  has_skill_data = sources.empty? || !repos.empty?
+  if cacheable && has_tool_data && has_skill_data && ENV["GITHUB_OUTPUT"]
     File.open(ENV["GITHUB_OUTPUT"], "a") { |file| file.puts "cacheable=true" }
   end
 rescue RateLimited => error
