@@ -31,10 +31,32 @@ jobs:
         run: node --test scripts/rolefit.test.mjs
       - name: Check the data
         run: ruby scripts/check-data.rb
+      - name: Test the live signals collector
+        run: ruby test/fetch-github.test.rb
+      - id: signals-week
+        run: date -u '+week=%G-%V' >> "$GITHUB_OUTPUT"
+      - name: Restore cached GitHub signals
+        id: signals-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            _data/github.json
+            _data/skill_repos.json
+          key: github-signals-${{ steps.signals-week.outputs.week }}-${{ hashFiles('_data/tools/*.yml', '_data/skills/*.yml', 'scripts/fetch-github.rb') }}
       - name: Fetch live GitHub signals
+        id: fetch-signals
+        if: steps.signals-cache.outputs.cache-hit != 'true'
         run: ruby scripts/fetch-github.rb
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save completed GitHub signals
+        if: steps.fetch-signals.outputs.cacheable == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            _data/github.json
+            _data/skill_repos.json
+          key: ${{ steps.signals-cache.outputs.cache-primary-key }}
       - name: Build site
         run: bundle exec jekyll build
         env:
