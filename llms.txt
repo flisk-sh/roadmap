@@ -1,0 +1,19 @@
+---
+layout: null
+---
+# {{ site.title }}
+
+> A community-edited map of developer tools, roles and AI agent skills. Placements follow a public checklist
+> (_data/rubric.yml), not a person. {{ site.data.meta.publisher }} publishes the site and its tool is scored by the same checklist.
+> The first dataset was seeded in {{ site.data.meta.seeded }}, so check the evidence links.
+
+## Views
+
+{% for v in site.data.meta.views %}- [{{ v.title }}]({{ site.url }}{{ site.baseurl }}/{{ v.id }}/): {{ v.blurb }}
+{% endfor %}
+## More
+
+- [Findings]({{ site.url }}{{ site.baseurl }}/findings/): what the data says.
+- [About]({{ site.url }}{{ site.baseurl }}/about/)
+- [Data as JSON]({{ site.url }}{{ site.baseurl }}/assets/data.json)
+- [Source and how to fix a tool]({{ site.repo_url }}): MIT. Edit _data/tools/<family>.yml and open a pull request with a source.
