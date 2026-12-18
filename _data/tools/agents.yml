@@ -763,6 +763,20 @@
   parity: []
   note: First shipped Aug 2026, still v0.0.x. Bring a model provider or a local model; built into T3 Code since Oct 2026.
 
+- id: orkas
+  name: Orkas
+  sym: Oks
+  cat: Coding agents
+  tagline: Desktop workbench for local coding projects
+  url: https://orkas.ai/?source=gh_fliskroadmap
+  repo: Orkas-AI/Orkas
+  license: oss
+  ring: assess
+  evidence: https://github.com/Orkas-AI/Orkas/releases/tag/v2026.12.11
+  dx: [ui]
+  parity: []
+  note: Desktop support covers macOS and Windows. Configure a supported model or coding agent for project work.
+
 # --- Local models ---
 - id: ollama
   name: Ollama
