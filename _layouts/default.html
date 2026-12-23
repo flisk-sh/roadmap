@@ -47,12 +47,8 @@
     } catch (e) {}
   </script>
 
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  {%- comment -%} Flisk Sans comes from the one shared stylesheet on flisk.si (its font files from raw.githubusercontent.com): no font file or font script lives in this repo. {%- endcomment %}
+  <link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body>
@@ -89,6 +85,7 @@
         First seeded {{ meta.seeded }}, so check the sources.
         Wrong dot? <a href="{{ site.repo_url }}/blob/main/CONTRIBUTING.md" rel="noopener">Fix it on GitHub</a>.
         Commands side by side: <a href="https://cmd.flisk.si" rel="noopener">cmd.flisk.si</a>. Add a tool to your stack: <a class="fl" href="https://tools.flisk.si/" rel="noopener"><img src="https://tools.flisk.si/favicon.ico" alt="" width="14" height="14" loading="lazy">tools.flisk.si</a>.
+        Privacy: the typeface Flisk Sans loads from GitHub (the stylesheet from flisk.si), so GitHub receives your IP address.
       </p>
       <p><a href="https://devhunt.org/tool/devex-roadmap" target="_blank" rel="noopener" title="DevEx Roadmap on DevHunt"><img src="https://devhunt.org/badge/devex-roadmap.svg" alt="DevEx Roadmap - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p>
     </div>

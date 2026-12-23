@@ -1,4 +1,4 @@
-/* DevEx Roadmap. Same family as cmd.flisk.si: Satoshi, JetBrains Mono, one green accent.
+/* DevEx Roadmap. Same family as cmd.flisk.si: Flisk Sans, one green accent.
    Dark is the default; the toggle switches to light and remembers it.
    Family colors come from _data/families.yml and arrive as --c on each element. */
 
@@ -29,8 +29,8 @@
 
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
 
-  --font-body: "Satoshi", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-body: "Flisk Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --r-pill: 999px;
   --r-card: 16px;
@@ -74,11 +74,13 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: normal;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
+h1, h2, h3 { font-weight: 450; line-height: 1.15; letter-spacing: -0.016em; margin: 0; }
 a { color: var(--link); text-underline-offset: 3px; }
 code { font-family: var(--font-mono); font-size: 0.9em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -162,7 +164,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   display: flex; align-items: flex-end; justify-content: space-between; gap: 0.4rem 2rem; flex-wrap: wrap;
   margin: 0.8rem 0 0.6rem;
 }
-.view-head h1 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 900; letter-spacing: -0.035em; }
+.view-head h1 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 450; letter-spacing: -0.016em; }
 .view-head p { margin: 0.2rem 0 0; color: var(--muted); max-width: 46rem; font-size: 0.875rem; }
 .view-count { font-family: var(--font-mono); font-size: 0.78rem; color: var(--faint); margin: 0; }
 .view-count strong { color: var(--text); }
@@ -557,7 +559,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 /* About */
 
 .prose { max-width: 50rem; margin-top: 1.6rem; }
-.prose h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 900; margin-bottom: 0.9rem; }
+.prose h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 450; margin-bottom: 0.9rem; }
 .prose h2 { font-size: 1.2rem; margin: 1.6rem 0 0.5rem; }
 .prose p, .prose li { color: var(--muted); }
 .prose li { margin-bottom: 0.4rem; }
@@ -872,7 +874,7 @@ body.cmp-open { overflow: hidden; }
 .ask-chip:hover { color: var(--text); border-color: var(--accent); }
 .ask-out { margin-top: 1.3rem; }
 .ask-out:empty { display: none; }
-.ask-title { font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 900; letter-spacing: -0.03em; margin: 0 0 0.6rem; }
+.ask-title { font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 450; letter-spacing: -0.016em; margin: 0 0 0.6rem; }
 .ask-title span { color: var(--faint); font-weight: 500; font-size: 0.7em; }
 .ask-verdicts { list-style: none; padding: 0; margin: 0 0 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.45rem; }
 .ask-verdicts li { padding: 0.55rem 0.7rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }

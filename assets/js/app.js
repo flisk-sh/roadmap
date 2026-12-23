@@ -1564,7 +1564,7 @@
     showPagesUrl();
   }
 
-  // The page people share: self-contained HTML, no scripts, so it works anywhere.
+  // The page people share: self-contained HTML, no scripts, so it works anywhere. Flisk Sans loads from the one shared stylesheet; without it the system font shows.
   function cvHtml() {
     var fit = roleFit(), top = fit[0], shape = familyShape();
     var byLv = function (lv) { return Object.keys(ME).filter(function (id) { return ME[id] === lv; }).map(function (id) { return BY_ID[id]; }).sort(function (a, b) { return a.name < b.name ? -1 : 1; }); };
@@ -1574,8 +1574,9 @@
     var name = ME_NAME || "A developer";
     return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
       "<title>" + esc(name) + " · " + esc(top.r.name) + "</title><meta name=\"description\" content=\"" + esc(name + ": " + top.r.name + ". Tools rated on roadmap.flisk.si.") + "\">" +
-      "<style>body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0b10;color:#ececf1}main{max-width:46rem;margin:0 auto;padding:2.5rem 1.2rem}" +
-      "h1{font-size:2.2rem;margin:0;letter-spacing:-.03em}.role{font-size:1.2rem;color:#6ee7a0;margin:.2rem 0 .3rem}.what{color:#b7b7c2;margin:0 0 1.2rem}" +
+      "<link rel=\"stylesheet\" href=\"https://flisk.si/assets/fonts/flisk-sans.css?v=1\">" +
+      "<style>body{margin:0;font:400 16px/1.5 \"Flisk Sans\",system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0b10;color:#ececf1}main{max-width:46rem;margin:0 auto;padding:2.5rem 1.2rem}" +
+      "h1{font-size:2.2rem;margin:0;font-weight:450;letter-spacing:-.016em}.role{font-size:1.2rem;color:#6ee7a0;margin:.2rem 0 .3rem}.what{color:#b7b7c2;margin:0 0 1.2rem}" +
       "h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:#8a8a96;margin:1.6rem 0 .5rem}ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.35rem}" +
       "li{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:8px;padding:.2rem .6rem}li small{color:#8a8a96}" +
       ".spider{width:100%;max-width:320px;display:block;margin:.5rem 0}.spider-ring{fill:none;stroke:rgba(255,255,255,.1)}.spider-axis{stroke:rgba(255,255,255,.08)}.spider-label{font-size:11px;font-weight:700}" +
