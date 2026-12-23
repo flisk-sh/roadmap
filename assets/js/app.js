@@ -1,3 +1,4 @@
+// gel:no-site-chrome a file the visitor downloads
 /* DevEx Roadmap: draws the four views from assets/data.json.
    Hovering or focusing anything shows a tooltip; nothing on a chart navigates.
    Sub-tabs are real links. They swap in place with history.pushState, so the
