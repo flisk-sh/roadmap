@@ -62,6 +62,10 @@ Jekyll on GitHub Pages, from the [flisk-sh/comparer](https://github.com/flisk-sh
 | `_plugins/view_pages.rb` | Builds one page per view and sub-tab |
 | `assets/js/app.js` | Draws the charts from `assets/data.json` |
 
+## Privacy
+
+The pages use the typeface Flisk Sans. The stylesheet comes from flisk.si and the font files from GitHub (raw.githubusercontent.com), so GitHub receives the visitor's IP address when a page loads.
+
 ## License
 
 MIT. Tool names and trademarks belong to their owners.
