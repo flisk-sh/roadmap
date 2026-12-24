@@ -1403,7 +1403,7 @@
     } catch (e) { ME_PUB = null; }
   }
   function meString() {
-    return Object.keys(ME).sort().map(function (id) { return id + ME[id]; }).join(",");
+    return Object.keys(ME).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map(function (id) { return id + ME[id]; }).join(",");
   }
   var saveTimer = null;
   function saveMe() {
