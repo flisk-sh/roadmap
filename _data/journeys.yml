@@ -32,6 +32,9 @@ levels:
     name: Build Master
     goal: Turn source into fast, cached, repeatable builds and tasks.
     skills: [Bundlers, Incremental builds, Task runners, Build caching, Monorepo graphs]
+    learn:
+      - label: "Learn Node and React: build, test and ship one app"
+        url: https://learn.flisk.si/courses/node-react
     flisk:
       status: partial
       text: Flisk generates per-service Vite and TSConfig config from the manifests. It does not run your build graph.
