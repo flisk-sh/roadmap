@@ -16,4 +16,5 @@ layout: null
 - [Findings]({{ site.url }}{{ site.baseurl }}/findings/): what the data says.
 - [About]({{ site.url }}{{ site.baseurl }}/about/)
 - [Data as JSON]({{ site.url }}{{ site.baseurl }}/assets/data.json)
+- [Description of the data]({{ site.url }}{{ site.baseurl }}/openapi.json): OpenAPI 3.1
 - [Source and how to fix a tool]({{ site.repo_url }}): MIT. Edit _data/tools/<family>.yml and open a pull request with a source.
