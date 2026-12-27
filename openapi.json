@@ -1,0 +1,625 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DevEx Roadmap",
+    "version": "1.0.0",
+    "summary": "Developer tools, roles and AI agent skills, scored by a public checklist.",
+    "description": "One file with everything the site shows, made again when a change is merged and once a week. It is free and needs no key. For a search over the tools use https://tools.flisk.si/api/tools.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://roadmap.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/assets/data.json": {
+      "get": {
+        "operationId": "getRoadmap",
+        "summary": "The whole roadmap",
+        "responses": {
+          "200": {
+            "description": "All data. The file is about 1 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "families": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "blurb": {
+                            "type": "string"
+                          },
+                          "cats": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "color",
+                          "blurb",
+                          "cats"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "rubric": {
+                      "type": "object",
+                      "properties": {
+                        "dx": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "short": {
+                              "type": "string"
+                            },
+                            "low": {
+                              "type": "string"
+                            },
+                            "high": {
+                              "type": "string"
+                            },
+                            "explain": {
+                              "type": "string"
+                            },
+                            "criteria": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "help": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "label",
+                                  "help"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "short",
+                            "low",
+                            "high",
+                            "explain",
+                            "criteria"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "parity": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "short": {
+                              "type": "string"
+                            },
+                            "low": {
+                              "type": "string"
+                            },
+                            "high": {
+                              "type": "string"
+                            },
+                            "explain": {
+                              "type": "string"
+                            },
+                            "criteria": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "help": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "label",
+                                  "help"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "short",
+                            "low",
+                            "high",
+                            "explain",
+                            "criteria"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "help": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "help"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "licenses": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "dx",
+                        "parity",
+                        "rings",
+                        "licenses"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tools": {
+                      "type": "object",
+                      "description": "The tools by the id of their family.",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Tool"
+                        }
+                      }
+                    },
+                    "journeys": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "The levels from beginner to platform architect, and the tracks through them.",
+                      "additionalProperties": {}
+                    },
+                    "views": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "blurb": {
+                            "type": "string"
+                          },
+                          "subtabs": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "title",
+                          "blurb",
+                          "subtabs"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "cmd": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Which tools have a page on cmd.flisk.si.",
+                      "additionalProperties": {}
+                    },
+                    "github": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "What GitHub said about each tool, by its id.",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "stars": {
+                            "type": "integer"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          },
+                          "pushed": {
+                            "type": "string"
+                          },
+                          "release": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "version": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "stars",
+                          "archived",
+                          "pushed",
+                          "release",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "github_fetched": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "roles": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "groups": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "blurb": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "blurb"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "roles": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Role"
+                              }
+                            }
+                          },
+                          "required": [
+                            "groups",
+                            "roles"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "skill_categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "blurb": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "blurb"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "skills": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Skill"
+                      }
+                    },
+                    "skill_evals": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "How the skills were tested, and the answers.",
+                      "additionalProperties": {}
+                    },
+                    "logos": {
+                      "type": "array",
+                      "description": "Files in /assets/logos/.",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "families",
+                    "rubric",
+                    "tools",
+                    "journeys",
+                    "views",
+                    "cmd",
+                    "github",
+                    "github_fetched",
+                    "roles",
+                    "skill_categories",
+                    "skills",
+                    "skill_evals",
+                    "logos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sym": {
+            "type": "string",
+            "description": "The sign in the Lab."
+          },
+          "cat": {
+            "type": "string",
+            "description": "An entry of `cats` of its family."
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string",
+            "description": "owner/name on GitHub."
+          },
+          "license": {
+            "type": "string",
+            "description": "A key of `rubric.licenses`."
+          },
+          "ring": {
+            "type": "string",
+            "enum": [
+              "adopt",
+              "trial",
+              "assess",
+              "hold"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "description": "The page behind the ring."
+          },
+          "dx": {
+            "type": "array",
+            "description": "The ids of the checks for easy to use that it passes.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parity": {
+            "type": "array",
+            "description": "The ids of the checks for big, real systems that it passes.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sym",
+          "cat",
+          "tagline",
+          "url",
+          "license",
+          "ring",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "Role": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "day": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "core": {
+            "type": "array",
+            "description": "Ids of tools.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "daily": {
+            "type": "array",
+            "description": "Ids of tools.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nice": {
+            "type": "array",
+            "description": "Ids of tools.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "key": {
+            "type": "array",
+            "description": "Ids of tools.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "what",
+          "day",
+          "core",
+          "daily",
+          "nice",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "Skill": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "owner/name on GitHub."
+          },
+          "path": {
+            "type": "string"
+          },
+          "cat": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "path",
+          "cat",
+          "what",
+          "license"
+        ],
+        "additionalProperties": {}
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, one sentence for a person."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
