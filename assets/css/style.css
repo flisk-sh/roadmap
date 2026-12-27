@@ -192,6 +192,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   color: var(--text); border-color: var(--c);
   background: color-mix(in srgb, var(--c) 14%, var(--surface));
 }
+.start-label { flex: none; align-self: center; margin-right: 0.3rem; }
 .sw { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .sw-all { background: conic-gradient(#eab308, #0ea5e9, #22c55e, #a855f7, #ec4899, #14b8a6, #f97316, #64748b, #eab308); box-shadow: none; }
 
