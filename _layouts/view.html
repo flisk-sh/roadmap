@@ -51,6 +51,16 @@ layout: default
   </nav>
   {%- endunless %}
 
+  {%- if view_id == "radar" and sub == nil %}
+  {%- comment -%}Most people land on this chart and leave. A job is a place to start (docs/adr/0001).{%- endcomment %}
+  <nav class="subtabs" aria-label="Start with your job">
+    <span class="view-count start-label">Start with your job</span>
+    {%- for g in site.data.roles.groups %}
+    <a class="subtab" href="{{ '/roles/' | append: g.id | append: '/' | relative_url }}">{{ g.name }} <small aria-hidden="true">&#8594;</small></a>
+    {%- endfor %}
+  </nav>
+  {%- endif %}
+
   <section class="stage-wrap" aria-label="{{ cur_view.title }}">
     <div id="stage" class="stage stage-{{ view_id }}" role="img" aria-label="{{ cur_view.title }}. The same data is in the table below."></div>
   </section>

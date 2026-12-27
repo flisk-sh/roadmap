@@ -31,3 +31,4 @@ exclude:
   - scripts/
   - vendor/
   - node_modules/
+  - docs/
