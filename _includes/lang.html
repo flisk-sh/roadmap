@@ -1,0 +1,7 @@
+{%- comment -%}Sets data (site.data in the page's language, from _plugins/chinese.rb) and home (the start of its links: "" or "/zh").{%- endcomment -%}
+{%- assign data = site.data.in_en -%}
+{%- assign home = "" -%}
+{%- if page.lang == "zh" -%}
+  {%- assign data = site.data.in_zh -%}
+  {%- assign home = "/zh" -%}
+{%- endif -%}

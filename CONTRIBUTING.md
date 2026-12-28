@@ -40,6 +40,12 @@ The criteria and ring rules are in `_data/rubric.yml`. Read them literally: a cr
 
 Drop `<tool id>.svg` (a single-color mark, for example from [Simple Icons](https://simpleicons.org)) or a small `<tool id>.png` into `assets/logos/`. It shows up on its own. See [LOGOS.md](LOGOS.md) for the rules. A tool without a logo shows its symbol.
 
+## Chinese
+
+Every page is also at `/zh/` in Chinese. The texts are in `_data/zh/`, one line each: the English text, then the Chinese one. You do not need Chinese to edit the map: a text you change shows in English on the Chinese page until somebody translates it. `ruby scripts/check-chinese.rb` lists those. A first translation was made by AI, so corrections from people who read Chinese are very welcome.
+
+If you change a text of a template or of `assets/js/app.js`, its line in `_data/zh/ui.yml` has to change with it, or the check fails. The long explanations are in `_includes/zh/`.
+
 ## Check before you push
 
 ```bash

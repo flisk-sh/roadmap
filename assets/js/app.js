@@ -12,6 +12,9 @@
   var tip = document.getElementById("tip");
   var qInput = document.getElementById("q");
   var base = app.dataset.base || "";
+  // The Chinese pages live under /zh/ and read assets/data.zh.json; files and data stay at base.
+  var home = app.dataset.home || base;
+  var zh = app.dataset.lang === "zh";
   var repo = app.dataset.repo || "";
   var NS = "http://www.w3.org/2000/svg";
   var TRACK_COLORS = ["#0ea5e9", "#f97316", "#a855f7", "#22c55e", "#ec4899"];
@@ -24,6 +27,17 @@
   var firstPaint = true;
 
   // ---------- small helpers ----------
+
+  // A text of this file in the language of the page. The Chinese ones are in _data/zh/ui.yml and come with the data;
+  // {n} and the like are filled in from v. Values that go into HTML must be escaped before they get here.
+  function T(text, v) {
+    var out = (D && D.ui && D.ui[text]) || text;
+    return v ? out.replace(/\{(\w+)\}/g, function (all, k) { return v[k] == null ? all : v[k]; }) : out;
+  }
+  // Names in a row: "a, b" in English, "a、b" in Chinese.
+  function commas(list) {
+    return list.join(T(", "));
+  }
 
   function el(tag, attrs, parent) {
     var n = document.createElement(tag);
@@ -124,7 +138,7 @@
     if (state.mine && !ME[t.id]) return false;
     if (!state.q) return true;
     var q = state.q.toLowerCase();
-    return (t.name + " " + t.id + " " + t.cat + " " + (t.tagline || "")).toLowerCase().indexOf(q) !== -1;
+    return (t.name + " " + t.id + " " + t.cat + " " + (t.tagline || "") + " " + (t.en || "")).toLowerCase().indexOf(q) !== -1;
   }
 
   // ---------- tooltip ----------
@@ -171,7 +185,7 @@
       '<p class="tt-links">' +
       pairs
         .filter(function (p) { return safeUrl(p[1]); })
-        .map(function (p) { return '<a href="' + esc(p[1]) + '" target="_blank" rel="noopener"' + (/^(Site|GitHub|SKILL\.md|Repo)$/.test(p[0]) ? OPEN_TOOL : "") + '>' + linkIcon(p[0], p[1]) + p[0] + " ↗</a>"; })
+        .map(function (p) { return '<a href="' + esc(p[1]) + '" target="_blank" rel="noopener"' + (/^(Site|GitHub|SKILL\.md|Repo)$/.test(p[0]) ? OPEN_TOOL : "") + '>' + linkIcon(p[0], p[1]) + T(p[0]) + " ↗</a>"; })
         .join("") +
       "</p>"
     );
@@ -195,7 +209,7 @@
   }
   // Adopt, Trial and Assess tools have an award badge (_plugins/badges.rb); Hold has none.
   function badgeUrl(t) {
-    return t.ring === "hold" ? "" : "https://roadmap.flisk.si/badges/#" + encodeURIComponent(t.id);
+    return t.ring === "hold" ? "" : "https://roadmap.flisk.si" + (zh ? "/zh" : "") + "/badges/#" + encodeURIComponent(t.id);
   }
   function reportUrl(t) {
     return repo + "/issues/new?labels=data&title=" + encodeURIComponent("Data: " + t.name + " (" + t.id + ")");
@@ -208,11 +222,11 @@
   function ago(iso) {
     if (!iso) return "";
     var days = Math.floor((Date.now() - Date.parse(iso)) / 86400000);
-    if (days < 1) return "today";
-    if (days < 14) return days + " day" + (days === 1 ? "" : "s") + " ago";
-    if (days < 60) return Math.round(days / 7) + " weeks ago";
-    if (days < 730) return Math.round(days / 30) + " months ago";
-    return Math.round(days / 365) + " years ago";
+    if (days < 1) return T("today");
+    if (days < 14) return days === 1 ? T("1 day ago") : T("{n} days ago", { n: days });
+    if (days < 60) return T("{n} weeks ago", { n: Math.round(days / 7) });
+    if (days < 730) return T("{n} months ago", { n: Math.round(days / 30) });
+    return T("{n} years ago", { n: Math.round(days / 365) });
   }
   function gh(t) {
     return (D.github && D.github[t.id]) || null;
@@ -221,10 +235,10 @@
     var g = gh(t);
     if (!g) return "";
     var bits = ["★ " + fmtStars(g.stars)];
-    if (g.release) bits.push("last release " + ago(g.release) + (g.version ? " (" + esc(g.version) + ")" : ""));
-    else if (g.pushed) bits.push("last commit " + ago(g.pushed));
+    if (g.release) bits.push(T("last release {when}", { when: ago(g.release) }) + (g.version ? " (" + esc(g.version) + ")" : ""));
+    else if (g.pushed) bits.push(T("last commit {when}", { when: ago(g.pushed) }));
     var warn = g.archived && t.ring !== "hold"
-      ? '<p class="tt-warn">GitHub says this repo is archived, but it is not in Hold. <a href="' + esc(reportUrl(t)) + '" target="_blank" rel="noopener">Report it</a>.</p>'
+      ? '<p class="tt-warn">' + T("GitHub says this repo is archived, but it is not in Hold.") + ' <a href="' + esc(reportUrl(t)) + '" target="_blank" rel="noopener">' + T("Report it") + "</a>.</p>"
       : "";
     return '<p class="tt-gh">' + bits.join(" · ") + "</p>" + warn;
   }
@@ -240,8 +254,8 @@
       '<span class="tt-ring ring-' + esc(t.ring) + '" title="' + esc(r.help || "") + '">' + esc(r.label) + "</span>" +
       "</div>" +
       '<p class="tt-tag">' + esc(t.tagline) + "</p>" +
-      bar("Easy to use", t.x, critChips(t.dx, D.rubric.dx)) +
-      bar("Big real systems", t.y, critChips(t.parity, D.rubric.parity)) +
+      bar(T("Easy to use"), t.x, critChips(t.dx, D.rubric.dx)) +
+      bar(T("Big real systems"), t.y, critChips(t.parity, D.rubric.parity)) +
       (t.note ? '<p class="tt-note">' + esc(t.note) + "</p>" : "") +
       ghLine(t) +
       '<p class="tt-meta">#' + t.n + " · " + esc(D.rubric.licenses[t.license] || t.license) + (t.repo ? " · " + esc(t.repo) : "") + "</p>" +
@@ -256,7 +270,7 @@
   function levelTip(lv) {
     return (
       '<div class="tt-head"><span class="tt-sym tt-lvl">' + lv.n + "</span><div><strong>" + esc(lv.name) +
-      "</strong><span>Level " + lv.n + " of " + D.journeys.levels.length + "</span></div></div>" +
+      "</strong><span>" + T("Level {n} of {all}", { n: lv.n, all: D.journeys.levels.length }) + "</span></div></div>" +
       '<p class="tt-tag">' + esc(lv.goal) + "</p>" +
       '<ul class="tt-crit">' + (lv.skills || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" +
       (lv.learn && lv.learn.length ? links(lv.learn.map(function (l) { return [esc(l.label), l.url]; })) : "")
@@ -266,10 +280,10 @@
   function fliskTip(lv) {
     var st = lv.flisk.status;
     return (
-      '<div class="tt-head" style="--c:#22c55e"><span class="tt-sym">Fl</span><div><strong>Flisk at level ' + lv.n +
-      "</strong><span>" + esc(lv.name) + '</span></div><span class="tt-ring fl-' + esc(st) + '">' + FL_LABEL[st] + "</span></div>" +
+      '<div class="tt-head" style="--c:#22c55e"><span class="tt-sym">Fl</span><div><strong>' + T("Flisk at level {n}", { n: lv.n }) +
+      "</strong><span>" + esc(lv.name) + '</span></div><span class="tt-ring fl-' + esc(st) + '">' + T(FL_LABEL[st]) + "</span></div>" +
       '<p class="tt-tag">' + esc(lv.flisk.text) + "</p>" +
-      (st === "soon" ? '<p class="tt-note">Flisk does not do this yet. The gap is tracked in the Flisk repo, and this stop updates when it ships.</p>' : "") +
+      (st === "soon" ? '<p class="tt-note">' + T("Flisk does not do this yet. The gap is tracked in the Flisk repo, and this stop updates when it ships.") + "</p>" : "") +
       links([["Flisk", "https://flisk.sh"], ["Tracking issue", D.journeys.flisk_issue]])
     );
   }
@@ -417,8 +431,8 @@
       var tx = east ? m.l + iw : m.l;
       var ty = north ? m.t - 24 : m.t + ih + 36;
       var lab = sv("text", { x: tx, y: ty, class: "zone-label zone-label-" + z[0], "text-anchor": east ? "end" : "start" }, svg);
-      sv("tspan", { x: tx, class: "zone-title", text: z[3] }, lab);
-      sv("tspan", { x: tx, dy: 15, class: "zone-sub", text: z[4] }, lab);
+      sv("tspan", { x: tx, class: "zone-title", text: T(z[3]) }, lab);
+      sv("tspan", { x: tx, dy: 15, class: "zone-sub", text: T(z[4]) }, lab);
     });
 
     for (var g = 0; g <= 100; g += 10) {
@@ -452,9 +466,9 @@
       sv("tspan", { class: "cardinal-letter", text: c[0] + " " }, t);
       sv("tspan", { text: c[4] }, t);
     });
-    sv("text", { x: W - 12, y: cy + 24, "text-anchor": "end", class: "axis-name", text: "Easier →" }, svg);
-    sv("text", { x: 12, y: cy + 24, "text-anchor": "start", class: "axis-name", text: "← Harder" }, svg);
-    sv("text", { x: cx + 10, y: m.t + 14, "text-anchor": "start", class: "axis-name", text: "↑ Bigger, more real" }, svg);
+    sv("text", { x: W - 12, y: cy + 24, "text-anchor": "end", class: "axis-name", text: T("Easier →") }, svg);
+    sv("text", { x: 12, y: cy + 24, "text-anchor": "start", class: "axis-name", text: T("← Harder") }, svg);
+    sv("text", { x: cx + 10, y: m.t + 14, "text-anchor": "start", class: "axis-name", text: T("↑ Bigger, more real") }, svg);
 
     // Dots. Tools with the same score sit on a small sunflower spiral around the point,
     // laid out over every tool so a dot never moves when you switch sub-tabs.
@@ -484,7 +498,7 @@
           "data-id": t.id,
           "data-tip": "tool",
           tabindex: on ? 0 : -1,
-          "aria-label": t.name + ", easy to use " + t.x + ", big real systems " + t.y,
+          "aria-label": T("{name}, easy to use {x}, big real systems {y}", { name: t.name, x: t.x, y: t.y }),
           style: "--c:" + f.color + ";--d:" + Math.round(hash(t.id) * 500) + "ms"
         }, dots);
         gEl.style.transform = firstPaint ? "translate(" + cx + "px," + cy + "px) scale(0.2)" : "translate(" + p[0] + "px," + p[1] + "px)";
@@ -631,7 +645,7 @@
         "data-id": t.id,
         "data-tip": "tool",
         tabindex: on ? 0 : -1,
-        "aria-label": t.name + ", " + ringOf(t.ring).label + (ME[t.id] ? ", in your tools: " + LEVELS[ME[t.id]] : ""),
+        "aria-label": t.name + ", " + ringOf(t.ring).label + (ME[t.id] ? T(", in your tools: ") + T(LEVELS[ME[t.id]]) : ""),
         style: "--c:" + f.color + ";--d:" + Math.min(i * 3, 700) + "ms"
       }, dots);
       g.style.transform = "translate(" + pt.x + "px," + pt.y + "px)";
@@ -652,7 +666,7 @@
     // Beside the circle on wide windows; a closed "Tools by ring" section on narrow ones, so the
     // card never grows taller than the circle.
     var listWrap = el("details", { class: "radar-list-wrap" }, layout);
-    el("summary", { text: "Tools by ring" }, listWrap);
+    el("summary", { text: T("Tools by ring") }, listWrap);
     listWrap.open = window.matchMedia("(min-width: 900px)").matches;
     var aside = el("aside", { class: "radar-list" }, listWrap);
     var pool = focus ? TOOLS.filter(function (t) { return t.fam === focus.id; }) : TOOLS;
@@ -693,7 +707,7 @@
         "data-id": t.id,
         "data-tip": "tool",
         tabindex: 0,
-        "aria-label": t.name + ", element " + t.n,
+        "aria-label": T("{name}, element {n}", { name: t.name, n: t.n }),
         style: "--c:" + FAM[t.fam].color + ";--d:" + Math.min(i * 3, 500) + "ms"
       }, lab);
       el("span", { class: "t-n", text: t.n }, tile);
@@ -753,7 +767,7 @@
     var tr = tracks.filter(function (t) { return t.id === state.sub; })[0] || tracks[0];
     var metro = el("div", { class: "metro", style: "--c:" + trackColor(tr.id) }, stage);
     var head = el("div", { class: "metro-head" }, metro);
-    el("span", { class: "metro-badge", text: tr.name + " line" }, head);
+    el("span", { class: "metro-badge", text: T("{name} line", { name: tr.name }) }, head);
     el("p", { text: tr.blurb }, head);
 
     D.journeys.levels.forEach(function (lv, i) {
@@ -765,17 +779,17 @@
         "data-tip": "level",
         "data-level": lv.id,
         tabindex: 0,
-        "aria-label": "Level " + lv.n + ": " + lv.name,
+        "aria-label": T("Level {n}", { n: lv.n }) + ": " + lv.name,
         text: lv.n
       }, rail);
 
       var body = el("div", { class: "station-body" }, row);
-      el("p", { class: "lvl", text: "Level " + lv.n }, body);
+      el("p", { class: "lvl", text: T("Level {n}", { n: lv.n }) }, body);
       el("h3", { text: lv.name }, body);
       el("p", { class: "goal", text: lv.goal }, body);
 
       var line = el("div", { class: "line line-main" }, body);
-      el("span", { class: "line-label", text: "On the line" }, line);
+      el("span", { class: "line-label", text: T("On the line") }, line);
       (stop.main || []).forEach(function (id) { if (id !== "flisk") pill(id, "main", line); });
       // Flisk is on the line only where it does the job today (or part of it).
       var st = lv.flisk.status;
@@ -787,17 +801,17 @@
           tabindex: 0
         }, line);
         el("b", { text: "Fl" }, fl);
-        el("span", { text: st === "partial" ? "Flisk · partly" : "Flisk" }, fl);
+        el("span", { text: st === "partial" ? T("Flisk · partly") : "Flisk" }, fl);
       }
 
       if (stop.side && stop.side.length) {
         var side = el("div", { class: "line line-side" }, body);
-        el("span", { class: "line-label", text: "Branches" }, side);
+        el("span", { class: "line-label", text: T("Branches") }, side);
         stop.side.forEach(function (id) { if (id !== "flisk") pill(id, "side", side); });
       }
       if (lv.learn && lv.learn.length) {
         var learn = el("div", { class: "line line-learn" }, body);
-        el("span", { class: "line-label", text: "Free labs" }, learn);
+        el("span", { class: "line-label", text: T("Free labs") }, learn);
         lv.learn.forEach(function (l) {
           if (safeUrl(l.url)) el("a", { class: "pill pill-learn", href: l.url, target: "_blank", rel: "noopener", text: l.label + " ↗" }, learn);
         });
@@ -806,7 +820,7 @@
     });
     var end = el("div", { class: "metro-end" }, metro);
     el("span", { class: "node node-end", text: "★" }, end);
-    el("p", { text: "End of the line: you can design the paths other people walk." }, end);
+    el("p", { text: T("End of the line: you can design the paths other people walk.") }, end);
   }
 
   // ---------- Roles: one loadout card per job ----------
@@ -826,19 +840,19 @@
   function roleMatches(r) {
     if (!state.q) return true;
     var q = state.q.toLowerCase();
-    if ((r.name + " " + r.what).toLowerCase().indexOf(q) !== -1) return true;
-    var rows = roleRows(r, askedFor(r, place));
+    if ((r.name + " " + r.what + " " + (r.en || "")).toLowerCase().indexOf(q) !== -1) return true;
+    var rows = roleRows(r, askedFor(r, country));
     return ["core", "daily", "nice"].some(function (k) { return rows[k].some(function (x) { return x.tool ? matches(x.tool) : skillMatches(x); }); });
   }
   function roleTip(r) {
     var g = (D.roles.groups || []).filter(function (x) { return x.id === r.group; })[0];
     return '<div class="tt-head"><div><strong>' + esc(r.name) + "</strong><span>" + esc(g ? g.name : "") + "</span></div></div>" +
       '<p class="tt-tag">' + esc(r.what) + "</p>" +
-      '<p class="tt-sub">A normal day:</p><ul class="tt-day">' + (r.day || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
+      '<p class="tt-sub">' + T("A normal day:") + '</p><ul class="tt-day">' + (r.day || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
   }
 
   // What job ads ask for (_data/market, ADR 0002): one country for all cards.
-  var place = "us";
+  var country = "us";
   // A place's numbers come from a published count, or from our own when that has enough ads.
   function askedFor(r, id) {
     var m = D.market, own = m.counted.roles[r.id], other = m.published.roles[r.id] && m.published.roles[r.id][id];
@@ -880,13 +894,13 @@
   }
 
   function placeButtons() {
-    var bar = el("div", { class: "places", role: "group", "aria-label": "Job ads from" }, stage);
-    el("span", { class: "slot-label", text: "Job ads from" }, bar);
+    var bar = el("div", { class: "places", role: "group", "aria-label": T("Job ads from") }, stage);
+    el("span", { class: "slot-label", text: T("Job ads from") }, bar);
     D.market.published.places.forEach(function (p) {
       if (!D.roles.roles.some(function (r) { return askedFor(r, p.id); })) return;
-      var b = el("button", { type: "button", class: "place", "aria-pressed": String(p.id === place), text: p.name }, bar);
+      var b = el("button", { type: "button", class: "place", "aria-pressed": String(p.id === country), text: p.name }, bar);
       b.addEventListener("click", function () {
-        place = p.id;
+        country = p.id;
         render();
         var again = document.querySelector('.place[aria-pressed="true"]');
         if (again) again.focus({ preventScroll: true });
@@ -904,7 +918,7 @@
       el("h3", { text: r.name }, head);
       el("p", { text: r.what }, head);
 
-      var asked = askedFor(r, place), rows = roleRows(r, asked);
+      var asked = askedFor(r, country), rows = roleRows(r, asked);
       // The strip: which families this job leans on, weighted 3 / 2 / 1 for must have / daily / nice.
       var weight = {};
       [["core", 3], ["daily", 2], ["nice", 1]].forEach(function (k) {
@@ -914,13 +928,13 @@
       var strip = el("div", { class: "role-strip", "aria-hidden": "true" }, card);
       D.families.forEach(function (f) {
         if (!weight[f.id]) return;
-        el("span", { style: "--c:" + f.color + ";flex:" + weight[f.id], "data-tip": "text", "data-text": f.name + ": " + Math.round((weight[f.id] / total) * 100) + "% of this job's tools" }, strip);
+        el("span", { style: "--c:" + f.color + ";flex:" + weight[f.id], "data-tip": "text", "data-text": f.name + T(": ") + Math.round((weight[f.id] / total) * 100) + T("% of this job's tools") }, strip);
       });
 
       [["core", "Must have"], ["daily", "Every day"], ["nice", "Good to know"]].forEach(function (k) {
         if (!rows[k[0]].length) return;
         var row = el("div", { class: "slot slot-" + k[0] }, card);
-        el("span", { class: "slot-label", text: k[1] }, row);
+        el("span", { class: "slot-label", text: T(k[1]) }, row);
         var list = el("div", { class: "slot-items" }, row);
         rows[k[0]].forEach(function (x) {
           var key = (r.key || []).indexOf(x.id) !== -1;
@@ -929,30 +943,32 @@
           var tok = el("span", at, list);
           if (LOGO[x.logo]) tok.innerHTML = logoSpan(x.logo); else el("b", { text: x.sym }, tok);
           el("span", { text: x.name }, tok);
-          if (key) el("i", { class: "tok-key", title: "Key tool for this role", text: "★" }, tok);
+          if (key) el("i", { class: "tok-key", title: T("Key tool for this role"), text: "★" }, tok);
           if (x.p) el("small", { class: "tok-p", text: x.p + "%" }, tok);
         });
       });
 
       if (r.learn && r.learn.length) {
         var row = el("div", { class: "slot slot-learn" }, card);
-        el("span", { class: "slot-label", text: "Courses" }, row);
+        el("span", { class: "slot-label", text: T("Courses") }, row);
         var courses = el("div", { class: "slot-items" }, row);
         r.learn.forEach(function (id) {
           var c = D.roles.courses.filter(function (x) { return x.id === id; })[0];
           if (c) el("a", { class: "pill pill-learn", href: "https://learn.flisk.si/courses/" + c.id, target: "_blank", rel: "noopener", text: c.title + " ↗" }, courses);
         });
       }
-      var from = D.market.published.places.filter(function (p) { return p.id === place; })[0].name;
+      var from = D.market.published.places.filter(function (p) { return p.id === country; })[0].name;
+      var where = country === "us" && !zh ? "the " + from : from;
       var src = el("p", { class: "role-src" }, card);
-      if (!asked) src.textContent = "Our own list. Too few job ads in " + (place === "us" ? "the " : "") + from + " to count.";
+      if (!asked) src.textContent = T("Our own list. Too few job ads in {place} to count.", { place: where });
       else {
-        src.appendChild(document.createTextNode("% of " + asked.n.toLocaleString("en") + " " + asked.unit + (asked.employers ? " from " + asked.employers + " employers" : "") + " in " + (place === "us" ? "the " : "") + from + (asked.about ? ": " + asked.about : "") + ". Counted by "));
-        el("a", { href: asked.url || "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: asked.by || "us" }, src);
-        src.appendChild(document.createTextNode(", " + asked.read + "."));
+        src.appendChild(document.createTextNode(T(asked.employers ? "% of {n} {unit} from {employers} employers in {place}" : "% of {n} {unit} in {place}",
+          { n: asked.n.toLocaleString("en"), unit: T(asked.unit), employers: asked.employers, place: where }) + (asked.about ? T(": ") + asked.about : "") + T(". Counted by ")));
+        el("a", { href: asked.url || "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: asked.by || T("us") }, src);
+        src.appendChild(document.createTextNode(T(", ") + asked.read + T(".")));
       }
     });
-    if (!roles.length) el("p", { class: "stage-error", text: "No roles yet." }, grid);
+    if (!roles.length) el("p", { class: "stage-error", text: T("No roles yet.") }, grid);
   }
 
   // ---------- Skills: a swarm, one lane per category, placed by the Haiku score ----------
@@ -960,7 +976,7 @@
   function skillMatches(sk) {
     if (!state.q) return true;
     var q = state.q.toLowerCase();
-    return (sk.name + " " + sk.source + " " + sk.what).toLowerCase().indexOf(q) !== -1;
+    return (sk.name + " " + sk.source + " " + sk.what + " " + (sk.en || "")).toLowerCase().indexOf(q) !== -1;
   }
   function skillScore(sk) {
     return sk.result ? sk.result.score : null;
@@ -977,18 +993,18 @@
     var r = sk.result;
     var stars = sk.repo_info && sk.repo_info.stars;
     var out = '<div class="tt-head" style="--c:' + esc(cat ? cat.color : "var(--accent)") + '"><div><strong>' + esc(sk.name) + "</strong><span>" + esc(sk.source) + (stars ? " · ★ " + fmtStars(stars) : "") + "</span></div>" +
-      '<span class="tt-ring ' + scoreClass(skillScore(sk)) + '">' + (r ? r.score + "/100" : "not tested") + "</span></div>" +
+      '<span class="tt-ring ' + scoreClass(skillScore(sk)) + '">' + (r ? r.score + "/100" : T("not tested")) + "</span></div>" +
       '<p class="tt-tag">' + esc(sk.what) + "</p>";
     if (r) {
-      out += '<p class="tt-sub">Picked right: ' + r.picked + "/" + r.picked_of + "</p><ul class=\"tt-tests\">" +
+      out += '<p class="tt-sub">' + T("Picked right") + T(": ") + r.picked + "/" + r.picked_of + "</p><ul class=\"tt-tests\">" +
         (r.routes || []).map(function (x) {
           return '<li class="' + (x.ok ? "ok" : "bad") + '">' + (x.ok ? "✓" : "✗") + " " + esc(x.prompt) +
-            ' <span class="muted">' + (x.expect === "this" ? "should use it" : "should not") + (x.ok ? "" : ", Haiku picked " + esc(x.got || "none")) + "</span></li>";
+            ' <span class="muted">' + (x.expect === "this" ? T("should use it") : T("should not")) + (x.ok ? "" : T(", Haiku picked {skill}", { skill: esc(x.got || T("none")) })) + "</span></li>";
         }).join("") + "</ul>" +
-        '<p class="tt-sub">Followed right: ' + r.followed + "/" + r.followed_of + "</p>" +
-        (r.follow ? '<ul class="tt-tests"><li class="' + (r.follow.ok ? "ok" : "bad") + '">' + (r.follow.ok ? "✓" : "✗") + " Haiku: " + esc(r.follow.answer) + '</li><li class="muted">Skill says: ' + esc(sk.eval && sk.eval.first_step) + "</li></ul>" : "");
+        '<p class="tt-sub">' + T("Followed right") + T(": ") + r.followed + "/" + r.followed_of + "</p>" +
+        (r.follow ? '<ul class="tt-tests"><li class="' + (r.follow.ok ? "ok" : "bad") + '">' + (r.follow.ok ? "✓" : "✗") + " Haiku: " + esc(r.follow.answer) + '</li><li class="muted">' + T("Skill says: ") + esc(sk.eval && sk.eval.first_step) + "</li></ul>" : "");
     } else {
-      out += '<p class="tt-note">Not tested yet. The next eval run will score it.</p>';
+      out += '<p class="tt-note">' + T("Not tested yet. The next eval run will score it.") + "</p>";
     }
     out += links([["SKILL.md", skillUrl(sk)], ["Repo", "https://github.com/" + sk.source]]);
     return out;
@@ -1007,7 +1023,7 @@
 
   function renderSkills() {
     var all = (D.skills || []).filter(function (sk) { return !state.sub || sk.cat === state.sub; });
-    if (!all.length) { el("p", { class: "stage-error", text: "No skills here yet." }, stage); return; }
+    if (!all.length) { el("p", { class: "stage-error", text: T("No skills here yet.") }, stage); return; }
     if (state.sub) { renderSkillBoard(all); return; }
 
     var cats = D.skill_categories || [];
@@ -1023,10 +1039,10 @@
       sv("line", { x1: sx(g), y1: top - 4, x2: sx(g), y2: H - 24, class: "grid" + (g % 100 ? "" : " grid-strong") }, svg);
       sv("text", { x: sx(g), y: H - 8, class: "tick", "text-anchor": "middle", text: g }, svg);
     }
-    sv("text", { x: W - right, y: 16, class: "axis-name", "text-anchor": "end", text: "Haiku used it right more often →" }, svg);
+    sv("text", { x: W - right, y: 16, class: "axis-name", "text-anchor": "end", text: T("Haiku used it right more often →") }, svg);
     var someUntested = all.some(function (sk) { return skillScore(sk) == null; });
-    if (tested && someUntested) sv("text", { x: noneX, y: 16, class: "axis-name", "text-anchor": "middle", text: "not tested" }, svg);
-    if (!tested) sv("text", { x: (x0 + x1) / 2, y: top + cats.length * laneH / 2, class: "swarm-wait", "text-anchor": "middle", text: "Scores are on their way: the Haiku test is running." }, svg);
+    if (tested && someUntested) sv("text", { x: noneX, y: 16, class: "axis-name", "text-anchor": "middle", text: T("not tested") }, svg);
+    if (!tested) sv("text", { x: (x0 + x1) / 2, y: top + cats.length * laneH / 2, class: "swarm-wait", "text-anchor": "middle", text: T("Scores are on their way: the Haiku test is running.") }, svg);
 
     var dots = sv("g", { class: "dots" }, svg), n = 0;
     cats.forEach(function (c, li) {
@@ -1049,7 +1065,7 @@
           var gEl = sv("g", {
             class: "dot sdot " + scoreClass(skillScore(sk)) + (on ? "" : " is-dim"),
             "data-tip": "skill", "data-skill": sk.id, "data-id": "skill:" + sk.id, tabindex: on ? 0 : -1,
-            "aria-label": sk.name + ", score " + (skillScore(sk) == null ? "not tested" : skillScore(sk)),
+            "aria-label": sk.name + T(", score ") + (skillScore(sk) == null ? T("not tested") : skillScore(sk)),
             style: "--c:" + c.color + ";--d:" + Math.min(n++ * 2, 700) + "ms"
           }, dots);
           gEl.style.transform = "translate(" + x + "px," + y + "px)";
@@ -1069,7 +1085,7 @@
     keys.forEach(function (k, ci) {
       var col = el("section", { class: "board-col " + scoreClass(k === "none" ? null : +k), style: "--d:" + ci * 60 + "ms" }, board);
       var h = el("h3", null, col);
-      el("b", { text: k === "none" ? "Not tested" : k }, h);
+      el("b", { text: k === "none" ? T("Not tested") : k }, h);
       el("span", { text: k === "none" ? "" : "/100 · " + by[k].length }, h);
       var list = el("div", { class: "board-list" }, col);
       // While searching, matches go to the top of each column so you don't have to scroll for them.
@@ -1122,21 +1138,21 @@
   }
   // Words in a question that point at a checklist item, so "for laptops" or "new hires" change the ranking.
   var NEEDS = [
-    [/laptop|ram|memory|lightweight|light\b|battery|slow machine/, "dx", "light"],
-    [/onboard|new hire|junior|day one|beginner|learn/, "dx", "docs"],
-    [/onboard|new hire|zero.?config|quick setup|easy setup/, "dx", "zero-config"],
-    [/windows|cross.?platform|mixed team/, "dx", "cross-platform"],
-    [/hot reload|live reload|fast feedback|inner loop|iterate/, "dx", "fast-feedback"],
-    [/\bui\b|dashboard|visual/, "dx", "ui"],
-    [/offline|no account|air.?gap|privacy/, "dx", "offline"],
-    [/\bmcp\b|ai can drive|agent.?ready|for (my |our )?(coding )?agents? to use|drive it with (an )?ai/, "dx", "agent-ready"],
-    [/kubernetes|k8s|helm|cluster/, "parity", "k8s"],
-    [/microservice|many services|multi.?service/, "parity", "multi-service"],
-    [/database|postgres|mysql|queue|state|durable/, "parity", "state"],
-    [/\baws\b|gcp|azure|cloud/, "parity", "cloud-apis"],
-    [/secret|config|compliance/, "parity", "config-secrets"],
-    [/observab|tracing|metrics|logs\b/, "parity", "observability"],
-    [/big team|large team|enterprise|\d{2,} (engineers|devs|developers|people)|org\b|organization/, "parity", "team-scale"]
+    [/laptop|ram|memory|lightweight|light\b|battery|slow machine|笔记本|内存|轻量|电池/, "dx", "light"],
+    [/onboard|new hire|junior|day one|beginner|learn|新人|新手|入门|学习/, "dx", "docs"],
+    [/onboard|new hire|zero.?config|quick setup|easy setup|新人|零配置|少配置/, "dx", "zero-config"],
+    [/windows|cross.?platform|mixed team|跨平台/, "dx", "cross-platform"],
+    [/hot reload|live reload|fast feedback|inner loop|iterate|热重载|实时重载|热更新|内循环/, "dx", "fast-feedback"],
+    [/\bui\b|dashboard|visual|界面|仪表盘|可视化/, "dx", "ui"],
+    [/offline|no account|air.?gap|privacy|离线|无需账号|不用账号|隐私/, "dx", "offline"],
+    [/\bmcp\b|ai can drive|agent.?ready|for (my |our )?(coding )?agents? to use|drive it with (an )?ai|(给|让)(ai|智能体)/, "dx", "agent-ready"],
+    [/kubernetes|k8s|helm|cluster|集群/, "parity", "k8s"],
+    [/microservice|many services|multi.?service|微服务|多服务|多个服务/, "parity", "multi-service"],
+    [/database|postgres|mysql|queue|state|durable|数据库|队列/, "parity", "state"],
+    [/\baws\b|gcp|azure|cloud|云/, "parity", "cloud-apis"],
+    [/secret|config|compliance|密钥|合规/, "parity", "config-secrets"],
+    [/observab|tracing|metrics|logs\b|可观测|追踪|指标|日志/, "parity", "observability"],
+    [/big team|large team|enterprise|\d{2,} (engineers|devs|developers|people)|org\b|organization|大团队|企业|大公司/, "parity", "team-scale"]
   ];
   function needsOf(q) {
     var t = " " + String(q || "").toLowerCase() + " ", out = [];
@@ -1179,6 +1195,9 @@
     var main = text;
     var m = /^(.*?\S)\s+(?:for|on|in|with|at)\s+(.+)$/i.exec(text);
     if (m && scan(m[1], false).length >= 1) main = m[1];
+    // In Chinese the context comes first or in the middle: "适合 kubernetes 的 tilt 和 skaffold 对比".
+    var rest = main.replace(/(?:适合|适用于|用于|面向|在)[^，。？,?]*?(?:的|上|中|里|$)/g, " ");
+    if (rest !== main && scan(rest, false).length >= 1) main = rest;
     var found = scan(main, true);
     return found;
   }
@@ -1198,17 +1217,23 @@
   // "package manager", "local kubernetes", "agent framework": match a category (singular or plural).
   function findCategory(text) {
     var q = " " + norm(text) + " ", best = null;
+    // Chinese has no spaces between words, so a Chinese category is looked up in the text as typed.
+    var typed = String(text || "").toLowerCase().replace(/\s+/g, "");
     D.families.forEach(function (f) {
-      f.cats.forEach(function (c) {
-        var n = norm(c), sing = n.replace(/s\b/g, "");
+      f.cats.forEach(function (c, i) {
+        var said = f.cats_en && typed.indexOf(c.toLowerCase().replace(/\s+/g, "")) !== -1;
+        // The longest name wins: "LLM 可观测性" contains "可观测性".
+        if (said && (!best || !best.sure || c.length > best.n.length)) best = { fam: f, cat: c, n: c, sure: true };
+        var n = norm((f.cats_en || f.cats)[i]), sing = n.replace(/s\b/g, "");
         if (q.indexOf(" " + n + " ") !== -1 || q.indexOf(" " + sing + " ") !== -1 || q.indexOf(" " + sing) !== -1) {
-          if (!best || n.length > best.n.length) best = { fam: f, cat: c, n: n };
+          if (!best || (!best.sure && n.length > best.n.length)) best = { fam: f, cat: c, n: n };
         }
       });
     });
-    if (!best && /many services|multi.?service|microservice/.test(q)) best = { fam: FAM["inner-loop"], cat: "Live-update loops", n: "" };
-    if (!best && /\bmcp\b/.test(q)) best = { fam: FAM.agents, cat: "Agent tools and MCP", n: "" };
-    if (!best && /coding (agent|assistant)|ai (coding|editor)/.test(q)) best = { fam: FAM.agents, cat: "Coding agents", n: "" };
+    var named = function (fam, en) { return { fam: fam, cat: fam.cats[(fam.cats_en || fam.cats).indexOf(en)], n: "" }; };
+    if (!best && (/many services|multi.?service|microservice/.test(q) || /多个?服务|微服务/.test(typed))) best = named(FAM["inner-loop"], "Live-update loops");
+    if (!best && /\bmcp\b/.test(q)) best = named(FAM.agents, "Agent tools and MCP");
+    if (!best && (/coding (agent|assistant)|ai (coding|editor)/.test(q) || /ai编程|编程助手|ai编辑器/.test(typed))) best = named(FAM.agents, "Coding agents");
     return best;
   }
   function rank(t, needs) {
@@ -1222,20 +1247,20 @@
     function top(key, label, fmt) {
       var vals = tools.map(key), best = Math.max.apply(null, vals);
       var winners = tools.filter(function (t) { return key(t) === best; });
-      var who = winners.length === tools.length ? (tools.length === 2 ? "Both" : "All " + tools.length) : winners.map(function (t) { return esc(t.name); }).join(" = ");
-      return "<li><span>" + label + "</span><b>" + who + "</b> <span class=\"muted\">" + fmt(winners[0]) + (winners.length > 1 ? " each" : "") + "</span></li>";
+      var who = winners.length === tools.length ? (tools.length === 2 ? T("Both") : T("All {n}", { n: tools.length })) : winners.map(function (t) { return esc(t.name); }).join(" = ");
+      return "<li><span>" + label + "</span><b>" + who + "</b> <span class=\"muted\">" + fmt(winners[0]) + (winners.length > 1 ? T(" each") : "") + "</span></li>";
     }
     var ringOrder = { adopt: 3, trial: 2, assess: 1, hold: 0 };
     var out = [
-      top(function (t) { return t.x; }, "Easiest to use", function (t) { return t.x + "/100"; }),
-      top(function (t) { return t.y; }, "Made for the biggest systems", function (t) { return t.y + "/100"; }),
-      top(function (t) { return ringOrder[t.ring] || 0; }, "Safest to adopt", function (t) { return ringOf(t.ring).label + ": " + ringWord(t.ring); })
+      top(function (t) { return t.x; }, T("Easiest to use"), function (t) { return t.x + "/100"; }),
+      top(function (t) { return t.y; }, T("Made for the biggest systems"), function (t) { return t.y + "/100"; }),
+      top(function (t) { return ringOrder[t.ring] || 0; }, T("Safest to adopt"), function (t) { return ringOf(t.ring).label + T(": ") + ringWord(t.ring); })
     ];
-    if (tools.every(gh)) out.push(top(function (t) { return gh(t).stars; }, "Most GitHub stars", function (t) { return "★ " + fmtStars(gh(t).stars); }));
+    if (tools.every(gh)) out.push(top(function (t) { return gh(t).stars; }, T("Most GitHub stars"), function (t) { return "★ " + fmtStars(gh(t).stars); }));
     return '<ul class="ask-verdicts">' + out.join("") + "</ul>";
   }
   function ringWord(r) {
-    return { adopt: "use it", trial: "try it", assess: "watch it", hold: "avoid for now" }[r] || "";
+    return T({ adopt: "use it", trial: "try it", assess: "watch it", hold: "avoid for now" }[r] || "");
   }
   function labelsOf(t, axis, ids) {
     return D.rubric[axis].criteria.filter(function (c) { return ids.indexOf(c.id) !== -1; }).map(function (c) { return c.label; });
@@ -1250,45 +1275,44 @@
   }
   function watchOut(t) {
     var w = [];
-    if (t.ring === "hold") w.push("in Hold: avoid for now");
-    if (t.license === "paid") w.push("paid");
-    else if (t.license === "freemium") w.push("free tier, paid plans");
+    if (t.ring === "hold") w.push(T("in Hold: avoid for now"));
+    if (t.license === "paid") w.push(T("paid"));
+    else if (t.license === "freemium") w.push(T("free tier, paid plans"));
     var g = gh(t);
-    if (g && g.archived) w.push("repo archived on GitHub");
+    if (g && g.archived) w.push(T("repo archived on GitHub"));
     return w;
   }
 
   // The bottom line: a best match for the question when it names a need, then one line per tool.
   function bottomLine(tools, needs, question) {
-    var html = '<div class="ask-bottom"><h3>Bottom line</h3>';
+    var html = '<div class="ask-bottom"><h3>' + T("Bottom line") + "</h3>";
     // Overall on the checklist: who leads, and by how much, so a 5-point lead does not read like a 50-point one.
     var total = function (t) { return t.x + t.y; };
     var byTotal = tools.slice().sort(function (a, b) { return total(b) - total(a); });
     var lead = total(byTotal[0]) - total(byTotal[1] || byTotal[0]);
     var cats = tools.map(function (t) { return t.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
     // Tools that do different jobs: a summed score would crown a "winner" that does not replace the other.
-    if (cats.length > 1) html += '<p class="ask-overall ask-mixed">These do different jobs (' + cats.map(function (c) { return esc(c.toLowerCase()); }).join(", ") + "), so one does not replace the other. Use the score to see what each is built for, not who wins.</p>";
+    if (cats.length > 1) html += '<p class="ask-overall ask-mixed">' + T("These do different jobs ({jobs}), so one does not replace the other. Use the score to see what each is built for, not who wins.", { jobs: commas(cats.map(function (c) { return esc(c.toLowerCase()); })) }) + "</p>";
     else html += '<p class="ask-overall">' + (tools.length < 2 ? "" : lead === 0
-      ? "On the checklist, <b>" + esc(byTotal[0].name) + "</b> and <b>" + esc(byTotal[1].name) + "</b> are level at " + total(byTotal[0]) + " of 200. Decide on the lines below."
-      : "On the checklist, <b>" + esc(byTotal[0].name) + "</b> leads with " + total(byTotal[0]) + " of 200, " + lead + " ahead of " + esc(byTotal[1].name) +
-        (lead <= 10 ? ": a close call, so the lines below matter more than the score." : lead <= 30 ? ": a clear but not huge lead." : ": a big lead.")) + "</p>";
+      ? T("On the checklist, <b>{a}</b> and <b>{b}</b> are level at {n} of 200. Decide on the lines below.", { a: esc(byTotal[0].name), b: esc(byTotal[1].name), n: total(byTotal[0]) })
+      : T("On the checklist, <b>{a}</b> leads with {n} of 200, {lead} ahead of {b}", { a: esc(byTotal[0].name), n: total(byTotal[0]), lead: lead, b: esc(byTotal[1].name) }) +
+        T(lead <= 10 ? ": a close call, so the lines below matter more than the score." : lead <= 30 ? ": a clear but not huge lead." : ": a big lead.")) + "</p>";
     if (needs.length) {
       var scored = tools.map(function (t) { return { t: t, n: needs.filter(function (n) { return has(t, n); }).length }; });
       var max = Math.max.apply(null, scored.map(function (x) { return x.n; }));
       var best = scored.filter(function (x) { return x.n === max; }).map(function (x) { return x.t; }).sort(function (a, b) { return rank(b) - rank(a); });
-      html += '<p class="ask-fit">You asked about <b>' + needs.map(function (n) { return esc(n.label.toLowerCase()); }).join(", ") + "</b>. " +
-        (max === 0 ? "None of these tools checks that box." :
-          "Best fit: <b>" + esc(best[0].name) + "</b>" + (best.length > 1 ? " (tied with " + best.slice(1).map(function (t) { return esc(t.name); }).join(", ") + ", ahead on overall score)" : "") + ", " + max + " of " + needs.length + ".") + "</p>";
+      html += '<p class="ask-fit">' + T("You asked about <b>{needs}</b>. ", { needs: commas(needs.map(function (n) { return esc(n.label.toLowerCase()); })) }) +
+        (max === 0 ? T("None of these tools checks that box.") :
+          T("Best fit: <b>{name}</b>", { name: esc(best[0].name) }) + (best.length > 1 ? T(" (tied with {names}, ahead on overall score)", { names: commas(best.slice(1).map(function (t) { return esc(t.name); })) }) : "") + T(", {n} of {all}.", { n: max, all: needs.length })) + "</p>";
     }
     html += '<ul class="ask-picks">' + tools.map(function (t) {
       var e = edges(t, tools), w = watchOut(t);
       return '<li><b>' + esc(t.name) + '</b> <span class="tt-ring ring-' + esc(t.ring) + '">' + ringOf(t.ring).label + "</span> " +
-        (e.length ? "Pick it if you want: " + e.slice(0, 4).map(esc).join(", ") + "." : '<span class="muted">Nothing on the checklist that the others lack.</span>') +
-        (w.length ? ' <span class="ask-warn">Watch out: ' + w.map(esc).join(", ") + ".</span>" : "") +
+        (e.length ? T("Pick it if you want: ") + commas(e.slice(0, 4).map(esc)) + T(".") : '<span class="muted">' + T("Nothing on the checklist that the others lack.") + "</span>") +
+        (w.length ? ' <span class="ask-warn">' + T("Watch out: ") + commas(w.map(esc)) + T(".") + "</span>" : "") +
         (t.note ? ' <span class="muted">' + esc(t.note) + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
-    html += '<p class="ask-legend">Scores are out of 100: 10 points per check, from a public checklist. Adopt = use it, Trial = try it, Assess = watch it, Hold = avoid for now. ' +
-      "Not covered here: pricing, benchmarks, migration effort. Ask your AI below with this data for those.</p></div>";
+    html += '<p class="ask-legend">' + T("Scores are out of 100: 10 points per check, from a public checklist. Adopt = use it, Trial = try it, Assess = watch it, Hold = avoid for now. Not covered here: pricing, benchmarks, migration effort. Ask your AI below with this data for those.") + "</p></div>";
     return html;
   }
 
@@ -1299,24 +1323,24 @@
     var lose = labelsOf(from, "dx", from.dx.filter(function (id) { return to.dx.indexOf(id) === -1; }))
       .concat(labelsOf(from, "parity", from.parity.filter(function (id) { return to.parity.indexOf(id) === -1; })));
     var li = function (x) { return "<li>" + esc(x) + "</li>"; };
-    return '<div class="ask-switch"><div class="gain"><h3>You gain</h3><ul>' + (gain.length ? gain.map(li).join("") : "<li class=\"muted\">Nothing new on the checklist</li>") + "</ul></div>" +
-      '<div class="lose"><h3>You lose</h3><ul>' + (lose.length ? lose.map(li).join("") : "<li class=\"muted\">Nothing on the checklist</li>") + "</ul></div></div>" +
+    return '<div class="ask-switch"><div class="gain"><h3>' + T("You gain") + "</h3><ul>" + (gain.length ? gain.map(li).join("") : "<li class=\"muted\">" + T("Nothing new on the checklist") + "</li>") + "</ul></div>" +
+      '<div class="lose"><h3>' + T("You lose") + "</h3><ul>" + (lose.length ? lose.map(li).join("") : "<li class=\"muted\">" + T("Nothing on the checklist") + "</li>") + "</ul></div></div>" +
       (to.note ? '<p class="ask-legend"><b>' + esc(to.name) + ":</b> " + esc(to.note) + "</p>" : "");
   }
 
   function aiPrompt(question, tools, needs) {
     var lines = tools.map(function (t) {
-      return "- " + t.name + ": " + t.tagline + ". Ring: " + ringOf(t.ring).label + ". Easy to use " + t.x + "/100 (" + labelsOf(t, "dx", t.dx).join(", ") + "). Made for big, real systems " + t.y + "/100 (" + labelsOf(t, "parity", t.parity).join(", ") + ")." + (t.note ? " Caveat: " + t.note : "");
+      return T("- {name}: {tagline}. Ring: {ring}. Easy to use {x}/100 ({dx}). Made for big, real systems {y}/100 ({parity}).", { name: t.name, tagline: t.tagline, ring: ringOf(t.ring).label, x: t.x, dx: commas(labelsOf(t, "dx", t.dx)), y: t.y, parity: commas(labelsOf(t, "parity", t.parity)) }) + (t.note ? T(" Caveat: ") + t.note : "");
     });
-    return question + "\n\nData from roadmap.flisk.si (community-edited, checklist scores):\n" + lines.join("\n") +
-      (needs && needs.length ? "\nWhat I care about: " + needs.map(function (n) { return n.label; }).join(", ") + "." : "") +
-      "\n\nAs a tech lead, which should my team pick, and why? Cover what this data does not: pricing, performance, migration effort. Ask me about our team size, stack and constraints if it changes the answer.";
+    return question + "\n\n" + T("Data from roadmap.flisk.si (community-edited, checklist scores):") + "\n" + lines.join("\n") +
+      (needs && needs.length ? "\n" + T("What I care about: ") + commas(needs.map(function (n) { return n.label; })) + T(".") : "") +
+      "\n\n" + T("As a tech lead, which should my team pick, and why? Cover what this data does not: pricing, performance, migration effort. Ask me about our team size, stack and constraints if it changes the answer.");
   }
   function aiRow(prompt) {
-    return '<div class="ask-ai"><span>Want an opinion? Ask your AI:</span>' +
+    return '<div class="ask-ai"><span>' + T("Want an opinion? Ask your AI:") + "</span>" +
       '<a class="btn" target="_blank" rel="noopener" href="https://chatgpt.com/?q=' + encodeURIComponent(prompt) + '">ChatGPT</a>' +
       '<a class="btn" target="_blank" rel="noopener" href="https://claude.ai/new?q=' + encodeURIComponent(prompt) + '">Claude</a>' +
-      '<button type="button" class="btn" data-copy="' + esc(prompt) + '">Copy prompt</button></div>';
+      '<button type="button" class="btn" data-copy="' + esc(prompt) + '">' + T("Copy prompt") + "</button></div>";
   }
 
   function answer(question) {
@@ -1328,32 +1352,32 @@
     var ids = findTools(question);
     var cat = findCategory(question);
     // "best local kubernetes": a category asked as a question beats one tool that happens to match a word of it.
-    if (ids.length === 1 && cat && /\b(best|top|which|good|recommend|pick)\b/i.test(question)) ids = [];
-    var isSwitch = ids.length === 2 && /\b(from|move|moving|migrate|migrating|switch|switching|replace|leave)\b/i.test(question);
+    if (ids.length === 1 && cat && /\b(best|top|which|good|recommend|pick)\b|最好|最佳|哪个|哪些|推荐|选/i.test(question)) ids = [];
+    var isSwitch = ids.length === 2 && /\b(from|move|moving|migrate|migrating|switch|switching|replace|leave)\b|迁移|迁到|换成|换到|切换|替换/i.test(question);
     var cmdLink = function (list) {
       var u = cmdUrl(list);
-      return u ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(u) + '">Compare their commands ↗</a>' : "";
+      return u ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(u) + '">' + T("Compare their commands") + " ↗</a>" : "";
     };
     var compassLink = function (list) {
-      return '<a class="btn" href="' + base + "/compass/?compare=" + list.map(encodeURIComponent).join(",") + '">See them on the Compass</a>';
+      return '<a class="btn" href="' + home + "/compass/?compare=" + list.map(encodeURIComponent).join(",") + '">' + T("See them on the Compass") + "</a>";
     };
     var tools, head, sub = "";
     if (ids.length >= 2) {
       tools = ids.slice(0, 5).map(function (id) { return BY_ID[id]; });
-      head = isSwitch ? "Moving from " + esc(tools[0].name) + " to " + esc(tools[1].name)
+      head = isSwitch ? T("Moving from {a} to {b}", { a: esc(tools[0].name), b: esc(tools[1].name) })
         : tools.map(function (t) { return esc(t.name); }).join(" <span>vs</span> ");
-      if (ids.length > 5) sub = "Showing the first 5 tools you named.";
+      if (ids.length > 5) sub = T("Showing the first 5 tools you named.");
     } else if (ids.length === 1) {
       var t0 = BY_ID[ids[0]];
       tools = [t0].concat(TOOLS.filter(function (x) { return x.cat === t0.cat && x.id !== t0.id; }).sort(function (a, b) { return rank(b, needs) - rank(a, needs); }).slice(0, 4));
-      head = esc(t0.name) + " <span>and its closest alternatives</span>";
-      sub = "Same category: " + esc(t0.cat) + ". Name two or more tools to compare only those.";
+      head = esc(t0.name) + " <span>" + T("and its closest alternatives") + "</span>";
+      sub = T("Same category: {cat}. Name two or more tools to compare only those.", { cat: esc(t0.cat) });
     } else if (cat) {
       tools = TOOLS.filter(function (x) { return x.cat === cat.cat; }).sort(function (a, b) { return rank(b, needs) - rank(a, needs); }).slice(0, 5);
-      head = "Top " + esc(cat.cat.toLowerCase());
-      sub = "Ranked by easy to use + made for big systems, plus a bonus for Adopt" + (needs.length ? " and for " + needs.map(function (n) { return esc(n.label.toLowerCase()); }).join(", ") : "") + ". Tools in Hold sink.";
+      head = T("Top {cat}", { cat: esc(cat.cat.toLowerCase()) });
+      sub = T("Ranked by easy to use + made for big systems, plus a bonus for Adopt") + (needs.length ? T(" and for {needs}", { needs: commas(needs.map(function (n) { return esc(n.label.toLowerCase()); })) }) : "") + T(". Tools in Hold sink.");
     } else {
-      box.innerHTML = '<p class="ask-none">No tools found in that. Name them, like <b>yarn vs npm</b>, or a kind of tool, like <b>agent framework</b>.</p>';
+      box.innerHTML = '<p class="ask-none">' + T("No tools found in that. Name them, like <b>yarn vs npm</b>, or a kind of tool, like <b>agent framework</b>.") + "</p>";
       return;
     }
     var list = tools.map(function (t) { return t.id; });
@@ -1361,7 +1385,7 @@
     html += isSwitch ? switchView(tools[0], tools[1]) : "";
     html += verdicts(tools) + bottomLine(tools, needs, question);
     html += '<div class="ask-actions">' + compassLink(list) + cmdLink(list) +
-      '<label class="cmp-diff"><input type="checkbox" id="ask-all"> Show every check, not only differences</label></div>';
+      '<label class="cmp-diff"><input type="checkbox" id="ask-all"> ' + T("Show every check, not only differences") + "</label></div>";
     html += '<div class="cmp-scroll ask-table only-diff" id="ask-table">' + panelTable(tools) + "</div>";
     html += aiRow(aiPrompt(question, tools, needs));
     box.innerHTML = html;
@@ -1403,10 +1427,11 @@
     var wrap = el("div", { class: "ask" }, stage);
     var form = el("form", { class: "ask-form", role: "search" }, wrap);
     el("span", { class: "ask-spark", "aria-hidden": "true", text: "✦" }, form);
-    var input = el("input", { id: "ask-q", type: "search", autocomplete: "off", spellcheck: "false", "aria-label": "Ask: what do you want to compare?" }, form);
-    el("button", { type: "submit", class: "ask-go", text: "Compare" }, form);
+    var input = el("input", { id: "ask-q", type: "search", autocomplete: "off", spellcheck: "false", "aria-label": T("Ask: what do you want to compare?") }, form);
+    el("button", { type: "submit", class: "ask-go", text: T("Compare") }, form);
     var chips = el("div", { class: "ask-chips" }, wrap);
-    ASK_EXAMPLES.slice(0, 6).forEach(function (ex) { el("button", { type: "button", class: "ask-chip", "data-ask": ex, text: ex }, chips); });
+    var examples = ASK_EXAMPLES.map(function (x) { return T(x); });
+    examples.slice(0, 6).forEach(function (ex) { el("button", { type: "button", class: "ask-chip", "data-ask": ex, text: ex }, chips); });
     el("div", { id: "ask-out", class: "ask-out", "aria-live": "polite" }, wrap);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1423,11 +1448,11 @@
       var c = e.target.closest("[data-copy]");
       if (!c) return;
       var text = c.getAttribute("data-copy");
-      var done = function () { c.textContent = "Copied"; setTimeout(function () { c.textContent = "Copy prompt"; }, 1500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy this prompt", text); });
-      else window.prompt("Copy this prompt", text);
+      var done = function () { c.textContent = T("Copied"); setTimeout(function () { c.textContent = T("Copy prompt"); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt(T("Copy this prompt"), text); });
+      else window.prompt(T("Copy this prompt"), text);
     });
-    typewriter(input, ASK_EXAMPLES);
+    typewriter(input, examples);
     askFromUrl();
   }
 
@@ -1503,7 +1528,7 @@
     var qs = [];
     if (ME_NAME) qs.push("name=" + encodeURIComponent(ME_NAME));
     qs.push("me=" + meString());
-    return location.origin + base + "/portfolio/?" + qs.join("&");
+    return location.origin + home + "/portfolio/?" + qs.join("&");
   }
 
   // How well your ratings fit each role (assets/js/rolefit.js): must have counts 3, every day 2, good to know 1,
@@ -1525,7 +1550,7 @@
     var c = size / 2, R = size / 2 - 34, n = shape.length;
     var max = Math.max(3, Math.max.apply(null, shape.map(function (s) { return s.sum; })));
     var pt = function (i, v) { var a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [c + Math.cos(a) * R * v, c + Math.sin(a) * R * v]; };
-    var out = '<svg viewBox="0 0 ' + size + " " + size + '" class="spider" role="img" aria-label="Skill shape across tool families">';
+    var out = '<svg viewBox="0 0 ' + size + " " + size + '" class="spider" role="img" aria-label="' + T("Skill shape across tool families") + '">';
     [0.25, 0.5, 0.75, 1].forEach(function (k) {
       out += '<polygon class="spider-ring" points="' + shape.map(function (s, i) { return pt(i, k).join(","); }).join(" ") + '"/>';
     });
@@ -1550,9 +1575,9 @@
     var wrap = el("div", { class: "pf" }, stage);
     var left = el("section", { class: "pf-rate" }, wrap);
     var head = el("div", { class: "pf-rate-head" }, left);
-    el("p", { class: "pf-help", text: "Click a tool to rate it: 1 used it, 2 use it often, 3 expert. Click again to go up; after 3 it resets. Or focus a tile and press 0 to 3." }, head);
+    el("p", { class: "pf-help", text: T("Click a tool to rate it: 1 used it, 2 use it often, 3 expert. Click again to go up; after 3 it resets. Or focus a tile and press 0 to 3.") }, head);
     var legend = el("div", { class: "pf-legend" }, head);
-    LEVELS.forEach(function (l, i) { var s = el("span", { class: "pf-lv lv" + i }, legend); el("b", { text: i }, s); el("span", { text: l }, s); });
+    LEVELS.forEach(function (l, i) { var s = el("span", { class: "pf-lv lv" + i }, legend); el("b", { text: i }, s); el("span", { text: T(l) }, s); });
     var grid = el("div", { class: "pf-grid" }, left);
     var list = (state.sub ? TOOLS.filter(function (t) { return t.fam === state.sub; }) : TOOLS).slice()
       .sort(function (a, b) { return (gh(b) ? gh(b).stars : 0) - (gh(a) ? gh(a).stars : 0); });
@@ -1561,7 +1586,7 @@
       var tile = el("button", {
         type: "button", class: "pf-tile lv" + lv + (matches(t) ? "" : " is-dim"),
         "data-id": t.id, "data-tip": "tool", "data-rate": t.id, style: "--c:" + FAM[t.fam].color,
-        "aria-label": t.name + ": " + LEVELS[lv]
+        "aria-label": t.name + ": " + T(LEVELS[lv])
       }, grid);
       if (LOGO[t.id]) tile.insertAdjacentHTML("beforeend", logoSpan(t.id)); else el("b", { text: t.sym }, tile);
       el("span", { class: "pf-name", text: t.name }, tile);
@@ -1589,7 +1614,7 @@
     var b = stage.querySelector('[data-rate="' + id + '"]');
     if (b) {
       b.className = b.className.replace(/\blv\d\b/, "lv" + lv);
-      b.setAttribute("aria-label", BY_ID[id].name + ": " + LEVELS[lv]);
+      b.setAttribute("aria-label", BY_ID[id].name + ": " + T(LEVELS[lv]));
       b.querySelectorAll(".pf-pips i").forEach(function (p, i) { p.className = i < lv ? "on" : ""; });
     }
     saveMe();
@@ -1600,45 +1625,45 @@
     var card = document.getElementById("pf-card");
     if (!card) return;
     var rated = Object.keys(ME).length;
-    var html = '<label class="pf-namebox">Your name <input id="pf-name" type="text" maxlength="60" autocomplete="name" placeholder="Shown on your page" value="' + esc(ME_NAME) + '"></label>';
+    var html = '<label class="pf-namebox">' + T("Your name") + ' <input id="pf-name" type="text" maxlength="60" autocomplete="name" placeholder="' + T("Shown on your page") + '" value="' + esc(ME_NAME) + '"></label>';
     if (!rated) {
-      html += '<div class="pf-empty"><h3>Your developer profile</h3><p>Rate the tools you know on the left. Your best-fit role, your skill shape and a page you can share appear here as you go.</p>' +
-        '<button type="button" class="btn" data-pf="example">Show me an example</button></div>';
+      html += '<div class="pf-empty"><h3>' + T("Your developer profile") + "</h3><p>" + T("Rate the tools you know on the left. Your best-fit role, your skill shape and a page you can share appear here as you go.") + "</p>" +
+        '<button type="button" class="btn" data-pf="example">' + T("Show me an example") + "</button></div>";
       card.innerHTML = html;
       return;
     }
     var fit = roleFit(), top = fit[0], shape = familyShape();
     var experts = Object.keys(ME).filter(function (id) { return ME[id] === 3; }).map(function (id) { return BY_ID[id]; });
-    html += '<h3 class="pf-role-label">Best fit</h3>';
-    html += '<p class="pf-role"><b>' + esc(top.r.name) + "</b> <span>" + top.pct + "% match</span></p>";
+    html += '<h3 class="pf-role-label">' + T("Best fit") + "</h3>";
+    html += '<p class="pf-role"><b>' + esc(top.r.name) + "</b> <span>" + top.pct + T("% match") + "</span></p>";
     html += '<p class="pf-role-what">' + esc(top.r.what) + "</p>";
     html += '<ol class="pf-roles">' + fit.slice(1, 4).map(function (x) { return "<li>" + esc(x.r.name) + " <span>" + x.pct + "%</span></li>"; }).join("") + "</ol>";
-    if (top.noKey) html += '<p class="pf-sub">None of your tools are key tools for ' + esc(top.r.name) + ", so this match is halved. Rate more tools for a sharper fit.</p>";
+    if (top.noKey) html += '<p class="pf-sub">' + T("None of your tools are key tools for {role}, so this match is halved. Rate more tools for a sharper fit.", { role: esc(top.r.name) }) + "</p>";
     if (top.gaps.length) {
-      html += '<p class="pf-sub">Must-haves to learn for ' + esc(top.r.name) + ":</p><div class=\"pf-gaps\">" +
+      html += '<p class="pf-sub">' + T("Must-haves to learn for {role}:", { role: esc(top.r.name) }) + "</p><div class=\"pf-gaps\">" +
         top.gaps.map(function (id) { return '<span class="tok" data-id="' + esc(id) + '" data-tip="tool" tabindex="0" style="--c:' + esc(FAM[BY_ID[id].fam].color) + '">' + (LOGO[id] ? logoSpan(id) : "<b>" + esc(BY_ID[id].sym) + "</b>") + "<span>" + esc(BY_ID[id].name) + "</span></span>"; }).join("") + "</div>";
     }
-    html += '<h3 class="pf-sub">Your skill shape</h3>' + spiderSvg(shape, 280);
-    if (experts.length) html += '<p class="pf-sub">Expert in</p><p class="pf-experts">' + experts.map(function (t) { return esc(t.name); }).join(" · ") + "</p>";
-    html += '<p class="pf-count">' + rated + " tools rated</p>";
+    html += '<h3 class="pf-sub">' + T("Your skill shape") + "</h3>" + spiderSvg(shape, 280);
+    if (experts.length) html += '<p class="pf-sub">' + T("Expert in") + '</p><p class="pf-experts">' + experts.map(function (t) { return esc(t.name); }).join(" · ") + "</p>";
+    html += '<p class="pf-count">' + T("{n} tools rated", { n: rated }) + "</p>";
     // One CV per GitHub account: publishing needs the sign-in. Signed out, the big button signs in.
-    var label = GH ? (GH_SAVED ? "Update my CV at @" + esc(GH.login) : "Publish my CV as @" + esc(GH.login)) : "Sign in with GitHub to publish";
+    var label = GH ? (GH_SAVED ? T("Update my CV at @{login}", { login: esc(GH.login) }) : T("Publish my CV as @{login}", { login: esc(GH.login) })) : T("Sign in with GitHub to publish");
     html += '<div class="pf-actions">' +
       (PAGES_LIVE
         ? '<button type="button" class="ask-go pf-main" data-pf="publish">' + label + '</button>' +
           '<p class="pf-url" id="pf-url"></p>' +
           (GH
-            ? '<p class="pf-note">Public at pages.flisk.si/@' + esc(GH.login) + '/cv/ · <a href="#" data-pf="signout">Sign out</a></p>'
-            : '<p class="pf-note">One CV per GitHub account, at pages.flisk.si/@you/cv/. We read only your public login.</p>')
-        : '<button type="button" class="btn" disabled title="Publishing to pages.flisk.si is almost ready">Publish: coming soon</button>') +
-      '<div class="pf-links"><button type="button" class="pf-link" data-pf="copy">Copy link</button>' +
-      '<button type="button" class="pf-link" data-pf="download">Download</button>' +
-      '<button type="button" class="pf-link" data-pf="clear">Start over</button></div>' +
+            ? '<p class="pf-note">' + T("Public at {url}", { url: "pages.flisk.si/@" + esc(GH.login) + "/cv/" }) + ' · <a href="#" data-pf="signout">' + T("Sign out") + "</a></p>"
+            : '<p class="pf-note">' + T("One CV per GitHub account, at pages.flisk.si/@you/cv/. We read only your public login.") + "</p>")
+        : '<button type="button" class="btn" disabled title="' + T("Publishing to pages.flisk.si is almost ready") + '">' + T("Publish: coming soon") + "</button>") +
+      '<div class="pf-links"><button type="button" class="pf-link" data-pf="copy">' + T("Copy link") + "</button>" +
+      '<button type="button" class="pf-link" data-pf="download">' + T("Download") + "</button>" +
+      '<button type="button" class="pf-link" data-pf="clear">' + T("Start over") + "</button></div>" +
       '<p class="pf-msg" id="pf-msg" role="status"></p></div>' +
-      '<details class="pf-scan"><summary>Fill it in from GitHub</summary>' +
-      '<p class="pf-note">Reads file names and dependency lists of your newest public repos, in this page. Nothing is sent to us or run; you choose what to keep.</p>' +
-      '<div class="pf-scanrow"><input id="pf-ghuser" type="text" maxlength="39" autocomplete="off" spellcheck="false" placeholder="GitHub username" value="' + esc(GH ? GH.login : SCAN_USER) + '" aria-label="GitHub username">' +
-      '<button type="button" class="btn" data-pf="scan">Scan</button></div>' +
+      '<details class="pf-scan"><summary>' + T("Fill it in from GitHub") + "</summary>" +
+      '<p class="pf-note">' + T("Reads file names and dependency lists of your newest public repos, in this page. Nothing is sent to us or run; you choose what to keep.") + "</p>" +
+      '<div class="pf-scanrow"><input id="pf-ghuser" type="text" maxlength="39" autocomplete="off" spellcheck="false" placeholder="' + T("GitHub username") + '" value="' + esc(GH ? GH.login : SCAN_USER) + '" aria-label="' + T("GitHub username") + '">' +
+      '<button type="button" class="btn" data-pf="scan">' + T("Scan") + "</button></div>" +
       '<div id="pf-scanout" role="status"></div></details>';
     card.innerHTML = html;
     showPagesUrl();
@@ -1651,9 +1676,9 @@
     var row = function (title, list) {
       return list.length ? "<h2>" + title + "</h2><ul>" + list.map(function (t) { return '<li style="--c:' + esc(FAM[t.fam].color) + '">' + esc(t.name) + " <small>" + esc(FAM[t.fam].name) + "</small></li>"; }).join("") + "</ul>" : "";
     };
-    var name = ME_NAME || "A developer";
-    return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
-      "<title>" + esc(name) + " · " + esc(top.r.name) + "</title><meta name=\"description\" content=\"" + esc(name + ": " + top.r.name + ". Tools rated on roadmap.flisk.si.") + "\">" +
+    var name = ME_NAME || T("A developer");
+    return "<!doctype html><html lang=\"" + (zh ? "zh-Hans" : "en") + "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+      "<title>" + esc(name) + " · " + esc(top.r.name) + "</title><meta name=\"description\" content=\"" + esc(name + ": " + top.r.name + T(". Tools rated on roadmap.flisk.si.")) + "\">" +
       "<link rel=\"stylesheet\" href=\"https://flisk.si/assets/fonts/flisk-sans.css?v=1\">" +
       "<style>body{margin:0;font:400 16px/1.5 \"Flisk Sans\",system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0b10;color:#ececf1}main{max-width:46rem;margin:0 auto;padding:2.5rem 1.2rem}" +
       "h1{font-size:2.2rem;margin:0;font-weight:450;letter-spacing:-.016em}.role{font-size:1.2rem;color:#6ee7a0;margin:.2rem 0 .3rem}.what{color:#b7b7c2;margin:0 0 1.2rem}" +
@@ -1661,10 +1686,10 @@
       "li{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:8px;padding:.2rem .6rem}li small{color:#8a8a96}" +
       ".spider{width:100%;max-width:320px;display:block;margin:.5rem 0}.spider-ring{fill:none;stroke:rgba(255,255,255,.1)}.spider-axis{stroke:rgba(255,255,255,.08)}.spider-label{font-size:11px;font-weight:700}" +
       ".spider-shape{fill:rgba(34,197,94,.22);stroke:#22c55e;stroke-width:2}footer{margin-top:2.5rem;color:#8a8a96;font-size:.8rem}a{color:#6ee7a0}</style></head><body><main>" +
-      "<h1>" + esc(name) + "</h1><p class=\"role\">" + esc(top.r.name) + " · " + top.pct + "% match</p><p class=\"what\">" + esc(top.r.what) + "</p>" +
-      "<h2>Skill shape</h2>" + spiderSvg(shape, 300) +
-      row("Expert", byLv(3)) + row("Use often", byLv(2)) + row("Have used", byLv(1)) +
-      "<footer>Ratings are self-reported. Made with <a href=\"" + esc(shareUrl()) + "\">roadmap.flisk.si</a>, where every tool is scored by a public checklist.</footer>" +
+      "<h1>" + esc(name) + "</h1><p class=\"role\">" + esc(top.r.name) + " · " + top.pct + T("% match") + "</p><p class=\"what\">" + esc(top.r.what) + "</p>" +
+      "<h2>" + T("Skill shape") + "</h2>" + spiderSvg(shape, 300) +
+      row(T("Expert"), byLv(3)) + row(T("Use often"), byLv(2)) + row(T("Have used"), byLv(1)) +
+      "<footer>" + T("Ratings are self-reported. Made with {site}, where every tool is scored by a public checklist.", { site: "<a href=\"" + esc(shareUrl()) + "\">roadmap.flisk.si</a>" }) + "</footer>" +
       "</main></body></html>";
   }
 
@@ -1677,14 +1702,14 @@
     var u = document.getElementById("pf-url");
     if (!u) return;
     if (GH) {
-      u.innerHTML = GH_SAVED ? 'Your CV: <a href="https://pages.flisk.si/@' + esc(GH.login) + '/cv/" target="_blank" rel="noopener">pages.flisk.si/@' + esc(GH.login) + '/cv/</a> (live in about a minute)' : "";
+      u.innerHTML = GH_SAVED ? T("Your CV: ") + '<a href="https://pages.flisk.si/@' + esc(GH.login) + '/cv/" target="_blank" rel="noopener">pages.flisk.si/@' + esc(GH.login) + '/cv/</a>' + T(" (live in about a minute)") : "";
       return;
     }
     if (ME_PUB && !ME_PUB.live) waitLive();
-    var manage = ME_PUB ? '<br><a href="' + esc(ME_PUB.manage) + '" target="_blank" rel="noopener">Delete it</a> · keep this link: it holds the key' : "";
+    var manage = ME_PUB ? '<br><a href="' + esc(ME_PUB.manage) + '" target="_blank" rel="noopener">' + T("Delete it") + "</a> · " + T("keep this link: it holds the key") : "";
     u.innerHTML = !ME_PUB ? ""
-      : ME_PUB.live ? 'Your CV: <a href="' + esc(ME_PUB.url) + '" target="_blank" rel="noopener">' + esc(ME_PUB.url) + '</a>' + manage
-      : 'Building your CV… <b id="pf-wait">' + Math.round((Date.now() - (ME_PUB.at || Date.now())) / 1000) + ' s</b>. The link appears here when it is live.' + manage;
+      : ME_PUB.live ? T("Your CV: ") + '<a href="' + esc(ME_PUB.url) + '" target="_blank" rel="noopener">' + esc(ME_PUB.url) + '</a>' + manage
+      : T("Building your CV…") + ' <b id="pf-wait">' + Math.round((Date.now() - (ME_PUB.at || Date.now())) / 1000) + " s</b>" + T(". The link appears here when it is live.") + manage;
   }
 
   // A new space is live once the site is rebuilt, about a minute after publishing. GitHub Pages caches a 404 for
@@ -1706,7 +1731,7 @@
           pub.live = true;
           try { localStorage.setItem("roadmap-me-pub", JSON.stringify(pub)); } catch (e) {}
           showPagesUrl();
-          pfMsg(ok ? "Your CV is live." : "Still building. The link should work in a minute.");
+          pfMsg(ok ? T("Your CV is live.") : T("Still building. The link should work in a minute."));
         } else waitTimer = setTimeout(check, 4000);
       });
     };
@@ -1719,8 +1744,8 @@
       body: JSON.stringify({ cv: cv })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) {
-        if (r.status === 401) { GH = null; try { sessionStorage.removeItem("roadmap-gh"); } catch (e) {} throw new Error("your sign-in ended; sign in again"); }
-        if (!r.ok) throw new Error(body.error || "publish failed (" + r.status + ")");
+        if (r.status === 401) { GH = null; try { sessionStorage.removeItem("roadmap-gh"); } catch (e) {} throw new Error(T("your sign-in ended; sign in again")); }
+        if (!r.ok) throw new Error(body.error || T("publish failed ({status})", { status: r.status }));
         var updated = GH_SAVED;
         GH_SAVED = true;
         return updated;
@@ -1738,7 +1763,7 @@
       body: JSON.stringify(update ? { cv: cv } : { cv: cv, source: "roadmap.flisk.si" })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) {
-        if (!r.ok) throw new Error(body.error || "publish failed (" + r.status + ")");
+        if (!r.ok) throw new Error(body.error || T("publish failed ({status})", { status: r.status }));
         if (!update) ME_PUB = { id: body.id, url: body.url, token: body.token, manage: body.manage, at: Date.now(), live: false };
         try { localStorage.setItem("roadmap-me-pub", JSON.stringify(ME_PUB)); } catch (e) {}
         return update;
@@ -1751,9 +1776,9 @@
   var SCAN_LEVEL_LABEL = ["Not mine", "Used it", "Use it often", "Expert"];
   function ghJson(url) {
     return fetch(url, { headers: { accept: "application/vnd.github+json" } }).then(function (r) {
-      if (r.status === 403 || r.status === 429) throw new Error("GitHub's limit for reading without a login is used up; try again in an hour.");
-      if (r.status === 404) throw new Error("No GitHub user with that name.");
-      if (!r.ok) throw new Error("GitHub answered " + r.status + ".");
+      if (r.status === 403 || r.status === 429) throw new Error(T("GitHub's limit for reading without a login is used up; try again in an hour."));
+      if (r.status === 404) throw new Error(T("No GitHub user with that name."));
+      if (!r.ok) throw new Error(T("GitHub answered {status}.", { status: r.status }));
       return r.json();
     });
   }
@@ -1768,18 +1793,18 @@
       .sort(function (a, b) { return out.tools[b].length - out.tools[a].length || (BY_ID[a].name < BY_ID[b].name ? -1 : 1); });
     var had = Object.keys(out.tools).filter(function (id) { return BY_ID[id] && ME[id]; }).length;
     if (!ids.length) {
-      box.innerHTML = '<p class="pf-note">' + (had ? "Nothing new: all " + had + " tools found are already rated." : "Found no tools from the map in " + esc(out.login) + "'s newest public repos.") + "</p>";
+      box.innerHTML = '<p class="pf-note">' + (had ? T("Nothing new: all {n} tools found are already rated.", { n: had }) : T("Found no tools from the map in {login}'s newest public repos.", { login: esc(out.login) })) + "</p>";
       return;
     }
     lastScan = out;
-    box.innerHTML = '<p class="pf-note">Found in ' + out.repos.length + " repos" + (out.truncated ? " (a very large repo was only partly read)" : "") + ". Untick what is not yours, and set the level you honestly have.</p>" +
+    box.innerHTML = '<p class="pf-note">' + T("Found in {n} repos", { n: out.repos.length }) + (out.truncated ? T(" (a very large repo was only partly read)") : "") + T(". Untick what is not yours, and set the level you honestly have.") + "</p>" +
       '<ul class="pf-found">' + ids.map(function (id) {
         var t = BY_ID[id], repos = out.tools[id], lv = RoadmapScan.suggestLevel(repos.length);
         return '<li><label><input type="checkbox" data-scan-id="' + esc(id) + '" checked> <b>' + esc(t.name) + "</b></label>" +
-          '<select data-scan-lv="' + esc(id) + '" aria-label="Level for ' + esc(t.name) + '">' +
-          [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (n === lv ? " selected" : "") + ">" + SCAN_LEVEL_LABEL[n] + "</option>"; }).join("") + "</select>" +
-          '<small>in ' + repos.slice(0, 3).map(esc).join(", ") + (repos.length > 3 ? " +" + (repos.length - 3) : "") + "</small></li>";
-      }).join("") + '</ul><button type="button" class="ask-go" data-pf="scan-apply">Add the ticked tools to my ratings</button>';
+          '<select data-scan-lv="' + esc(id) + '" aria-label="' + T("Level for {name}", { name: esc(t.name) }) + '">' +
+          [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (n === lv ? " selected" : "") + ">" + T(SCAN_LEVEL_LABEL[n]) + "</option>"; }).join("") + "</select>" +
+          '<small>' + T("in {repos}", { repos: commas(repos.slice(0, 3).map(esc)) }) + (repos.length > 3 ? " +" + (repos.length - 3) : "") + "</small></li>";
+      }).join("") + '</ul><button type="button" class="ask-go" data-pf="scan-apply">' + T("Add the ticked tools to my ratings") + "</button>";
   }
 
   function pfMsg(t) { var m = document.getElementById("pf-msg"); if (m) m.textContent = t; }
@@ -1799,36 +1824,36 @@
       saveMe(); render();
     } else if (act === "copy") {
       var url = shareUrl();
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { pfMsg("Link copied. Anyone who opens it sees your profile."); }, function () { window.prompt("Copy this link", url); });
-      else window.prompt("Copy this link", url);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { pfMsg(T("Link copied. Anyone who opens it sees your profile.")); }, function () { window.prompt(T("Copy this link"), url); });
+      else window.prompt(T("Copy this link"), url);
     } else if (act === "download") {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([cvHtml()], { type: "text/html" }));
       a.download = (ME_NAME || "my-dev-profile").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".html";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      pfMsg("Saved as a single web page. Put it anywhere: it needs nothing else.");
+      pfMsg(T("Saved as a single web page. Put it anywhere: it needs nothing else."));
     } else if (act === "publish" && PAGES_LIVE) {
       if (!GH) { location.href = signInUrl(); return; }
       if (b.disabled) return;
       b.disabled = true;
-      pfMsg("Publishing…");
+      pfMsg(T("Publishing…"));
       publishPage(cvRequest()).then(function (updated) {
         b.disabled = false;
-        b.textContent = GH ? "Update my CV at @" + GH.login : "Update my CV";
+        b.textContent = GH ? T("Update my CV at @{login}", { login: GH.login }) : T("Update my CV");
         showPagesUrl();
-        pfMsg(updated ? "Updated. The new version is live in about a minute." : "Published. Building your page now, usually about a minute.");
+        pfMsg(updated ? T("Updated. The new version is live in about a minute.") : T("Published. Building your page now, usually about a minute."));
       }, function (err) {
         b.disabled = false;
-        pfMsg("Could not publish: " + err.message);
+        pfMsg(T("Could not publish: ") + err.message);
       });
     } else if (act === "scan") {
       var user = (document.getElementById("pf-ghuser").value || "").trim().replace(/^@/, "");
-      if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(user)) { pfMsg("That does not look like a GitHub username."); return; }
+      if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(user)) { pfMsg(T("That does not look like a GitHub username.")); return; }
       if (b.disabled) return;
       SCAN_USER = user;
       b.disabled = true;
-      pfMsg("Reading @" + user + "'s public repos…");
+      pfMsg(T("Reading @{login}'s public repos…", { login: user }));
       RoadmapScan.scanUser(user, { json: ghJson, text: rawText }).then(function (out) {
         b.disabled = false; pfMsg(""); showScan(out);
       }, function (err) { b.disabled = false; pfMsg(err.message); });
@@ -1842,7 +1867,7 @@
         if (lv >= 1 && lv <= 3) { ME[id] = lv; added++; }
       });
       saveMe(); render();
-      pfMsg(added ? "Added " + added + " tools. Check the levels, then publish." : "Nothing ticked.");
+      pfMsg(added ? T("Added {n} tools. Check the levels, then publish.", { n: added }) : T("Nothing ticked."));
     } else if (act === "signout") {
       e.preventDefault();
       GH = null; GH_SAVED = false;
@@ -1865,10 +1890,10 @@
   }
   function pickLine(t) {
     var text = isPicked(t.id)
-      ? "✓ In your comparison. Click to remove."
+      ? T("✓ In your comparison. Click to remove.")
       : state.cmp.length >= MAX_CMP
-        ? "Comparison is full (" + MAX_CMP + "). Remove one first."
-        : "Click to compare (" + state.cmp.length + "/" + MAX_CMP + ")";
+        ? T("Comparison is full ({n}). Remove one first.", { n: MAX_CMP })
+        : T("Click to compare") + " (" + state.cmp.length + "/" + MAX_CMP + ")";
     return '<p class="tt-pick' + (isPicked(t.id) ? " on" : "") + '">' + text + "</p>";
   }
   function syncUrl() {
@@ -1879,7 +1904,7 @@
     var i = state.cmp.indexOf(id);
     if (i !== -1) state.cmp.splice(i, 1);
     else if (state.cmp.length >= MAX_CMP) {
-      flashTray("You can compare up to " + MAX_CMP + " tools. Remove one first.");
+      flashTray(T("You can compare up to {n} tools. Remove one first.", { n: MAX_CMP }));
       return;
     } else state.cmp.push(id);
     syncUrl();
@@ -1916,7 +1941,7 @@
     tray.hidden = !state.cmp.length;
     tray.innerHTML = "";
     if (!state.cmp.length) return;
-    el("span", { class: "tray-label", text: "Compare " + state.cmp.length + "/" + MAX_CMP }, tray);
+    el("span", { class: "tray-label", text: T("Compare") + " " + state.cmp.length + "/" + MAX_CMP }, tray);
     var list = el("ul", { class: "tray-list" }, tray);
     state.cmp.forEach(function (id, i) {
       var t = BY_ID[id];
@@ -1924,21 +1949,21 @@
       el("b", { text: i + 1 }, li);
       if (LOGO[id]) li.insertAdjacentHTML("beforeend", logoSpan(id));
       el("span", { text: t.name }, li);
-      el("button", { type: "button", class: "tray-x", "data-remove": id, "aria-label": "Remove " + t.name, text: "×" }, li);
+      el("button", { type: "button", class: "tray-x", "data-remove": id, "aria-label": T("Remove {name}", { name: t.name }), text: "×" }, li);
     });
     var acts = el("div", { class: "tray-actions" }, tray);
-    var go = el("button", { type: "button", class: "tray-go", "data-act": "open", text: "Compare" }, acts);
-    if (state.cmp.length < 2) { go.disabled = true; go.title = "Pick at least two tools"; }
-    el("button", { type: "button", "data-act": "copy", text: "Copy link" }, acts);
-    el("button", { type: "button", "data-act": "clear", text: "Clear" }, acts);
+    var go = el("button", { type: "button", class: "tray-go", "data-act": "open", text: T("Compare") }, acts);
+    if (state.cmp.length < 2) { go.disabled = true; go.title = T("Pick at least two tools"); }
+    el("button", { type: "button", "data-act": "copy", text: T("Copy link") }, acts);
+    el("button", { type: "button", "data-act": "clear", text: T("Clear") }, acts);
     el("p", { class: "tray-msg", role: "status" }, tray);
   }
 
   function copyLink(btn) {
     var url = location.origin + location.pathname + query();
-    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy link"; }, 1600); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copy this link", url); });
-    else window.prompt("Copy this link", url);
+    var done = function () { btn.textContent = T("Copied"); setTimeout(function () { btn.textContent = T("Copy link"); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt(T("Copy this link"), url); });
+    else window.prompt(T("Copy this link"), url);
   }
 
   tray.addEventListener("click", function (e) {
@@ -1980,7 +2005,7 @@
     return "<td" + (cls ? ' class="' + cls + '"' : "") + ">" + html + "</td>";
   }
   function mark(yes) {
-    return yes ? '<span class="yes" aria-label="Yes">✓</span>' : '<span class="no" aria-label="No">–</span>';
+    return yes ? '<span class="yes" aria-label="' + T("Yes") + '">✓</span>' : '<span class="no" aria-label="' + T("No") + '">–</span>';
   }
 
   function panelTable(tools) {
@@ -1995,21 +2020,21 @@
       rows.push('<tr class="sec"><th colspan="' + (tools.length + 1) + '">' + title + "</th></tr>");
     }
 
-    row("What it is", tools.map(function (t) { return cell(esc(t.tagline)); }), false);
-    row("License", tools.map(function (t) { return cell(esc(D.rubric.licenses[t.license] || t.license)); }),
+    row(T("What it is"), tools.map(function (t) { return cell(esc(t.tagline)); }), false);
+    row(T("License"), tools.map(function (t) { return cell(esc(D.rubric.licenses[t.license] || t.license)); }),
       allSame(tools.map(function (t) { return t.license; })));
     if (tools.some(gh)) {
-      row("GitHub stars", tools.map(function (t) { var g = gh(t); return cell(g ? "★ " + fmtStars(g.stars) : '<span class="muted">no repo</span>'); }), false);
-      row("Last release", tools.map(function (t) { var g = gh(t); return cell(g && g.release ? ago(g.release) + (g.version ? " <span class=\"muted\">" + esc(g.version) + "</span>" : "") : '<span class="muted">none on GitHub</span>'); }), false);
+      row(T("GitHub stars"), tools.map(function (t) { var g = gh(t); return cell(g ? "★ " + fmtStars(g.stars) : '<span class="muted">' + T("no repo") + "</span>"); }), false);
+      row(T("Last release"), tools.map(function (t) { var g = gh(t); return cell(g && g.release ? ago(g.release) + (g.version ? " <span class=\"muted\">" + esc(g.version) + "</span>" : "") : '<span class="muted">' + T("none on GitHub") + "</span>"); }), false);
     }
-    row("Ring", tools.map(function (t) {
+    row(T("Ring"), tools.map(function (t) {
       return cell('<span class="tt-ring ring-' + esc(t.ring) + '" title="' + esc(ringOf(t.ring).help || "") + '">' + esc(ringOf(t.ring).label) + '</span> <span class="muted">' + ringWord(t.ring) + "</span>");
     }), allSame(tools.map(function (t) { return t.ring; })));
 
     [["dx", "Easy to use?", "x"], ["parity", "Made for big, real systems?", "y"]].forEach(function (ax) {
       var key = ax[0], rub = D.rubric[key];
-      section(ax[1] + " <small>" + esc(rub.low) + " → " + esc(rub.high) + "</small>");
-      row("Score", tools.map(function (t) {
+      section(T(ax[1]) + " <small>" + esc(rub.low) + " → " + esc(rub.high) + "</small>");
+      row(T("Score"), tools.map(function (t) {
         var v = t[ax[2]];
         return cell('<span class="cmp-score"><b>' + v + '</b><i style="--v:' + v + '%"></i></span>');
       }), allSame(tools.map(function (t) { return t[ax[2]]; })), "score");
@@ -2019,13 +2044,13 @@
       });
     });
 
-    section("Good to know");
-    row("Caveat", tools.map(function (t) { return cell(t.note ? esc(t.note) : '<span class="muted">None noted</span>'); }), false);
-    row("Links", tools.map(function (t) {
+    section(T("Good to know"));
+    row(T("Caveat"), tools.map(function (t) { return cell(t.note ? esc(t.note) : '<span class="muted">' + T("None noted") + "</span>"); }), false);
+    row(T("Links"), tools.map(function (t) {
       var out = [];
-      if (safeUrl(t.url)) out.push('<a href="' + esc(t.url) + '" target="_blank" rel="noopener"' + OPEN_TOOL + '>' + linkIcon("Site", t.url) + 'Site ↗</a>');
+      if (safeUrl(t.url)) out.push('<a href="' + esc(t.url) + '" target="_blank" rel="noopener"' + OPEN_TOOL + '>' + linkIcon("Site", t.url) + T("Site") + " ↗</a>");
       if (/^[\w.-]+\/[\w.-]+$/.test(t.repo || "")) out.push('<a href="https://github.com/' + esc(t.repo) + '" target="_blank" rel="noopener"' + OPEN_TOOL + '>' + GHI + 'GitHub ↗</a>');
-      if (safeUrl(t.evidence)) out.push('<a href="' + esc(t.evidence) + '" target="_blank" rel="noopener">' + linkIcon("Evidence", t.evidence) + 'Evidence ↗</a>');
+      if (safeUrl(t.evidence)) out.push('<a href="' + esc(t.evidence) + '" target="_blank" rel="noopener">' + linkIcon("Evidence", t.evidence) + T("Evidence") + " ↗</a>");
       return cell(out.join(" "));
     }), false);
 
@@ -2034,7 +2059,7 @@
       return '<th scope="col" style="--c:' + esc(f.color) + '"><span class="cmp-n">' + (i + 1) + "</span>" +
         (LOGO[t.id] ? logoSpan(t.id) : '<span class="cmp-sym">' + esc(t.sym) + "</span>") +
         "<strong>" + esc(t.name) + "</strong><span class=\"cmp-fam\">" + esc(f.name) + " · " + esc(t.cat) + "</span>" +
-        '<button type="button" class="cmp-rm" data-remove="' + esc(t.id) + '" aria-label="Remove ' + esc(t.name) + '">×</button></th>';
+        '<button type="button" class="cmp-rm" data-remove="' + esc(t.id) + '" aria-label="' + T("Remove {name}", { name: esc(t.name) }) + '">×</button></th>';
     }).join("") + "</tr>";
 
     return "<table><thead>" + head + "</thead><tbody>" + rows.join("") + "</tbody></table>";
@@ -2045,13 +2070,13 @@
     hideNow();
     var tools = state.cmp.map(function (id) { return BY_ID[id]; });
     panel.innerHTML =
-      '<div class="cmp-box" role="dialog" aria-modal="true" aria-label="Compare tools">' +
-      '<div class="cmp-top"><h2>Compare ' + tools.length + " tools</h2>" +
-      (cmdUrl(state.cmp) ? '<a class="cmp-cmd" href="' + esc(cmdUrl(state.cmp)) + '" target="_blank" rel="noopener">Compare their commands ↗</a>' : "") +
-      '<label class="cmp-diff"><input type="checkbox" id="cmp-diff"> Only differences</label>' +
-      '<button type="button" class="cmp-close" data-close aria-label="Close comparison">Close</button></div>' +
+      '<div class="cmp-box" role="dialog" aria-modal="true" aria-label="' + T("Compare tools") + '">' +
+      '<div class="cmp-top"><h2>' + T("Compare {n} tools", { n: tools.length }) + "</h2>" +
+      (cmdUrl(state.cmp) ? '<a class="cmp-cmd" href="' + esc(cmdUrl(state.cmp)) + '" target="_blank" rel="noopener">' + T("Compare their commands") + " ↗</a>" : "") +
+      '<label class="cmp-diff"><input type="checkbox" id="cmp-diff"> ' + T("Only differences") + "</label>" +
+      '<button type="button" class="cmp-close" data-close aria-label="' + T("Close comparison") + '">' + T("Close") + "</button></div>" +
       '<div class="cmp-scroll" id="cmp-table">' + panelTable(tools) + "</div>" +
-      '<p class="cmp-foot">Scores are 10 points per checklist item. See <a href="' + base + '/about/">how it works</a>.</p></div>';
+      '<p class="cmp-foot">' + T("Scores are 10 points per checklist item. See ") + '<a href="' + home + '/about/">' + T("how it works") + "</a>" + T(".") + "</p></div>";
     panel.hidden = false;
     document.body.classList.add("cmp-open");
     panel.querySelector(".cmp-close").focus();
@@ -2107,10 +2132,10 @@
     var bar = document.createElement("div");
     bar.id = "me-bar";
     bar.className = "me-bar";
-    bar.innerHTML = '<span class="me-title">' + (ME_NAME ? esc(ME_NAME) + "'s tools" : "Your tools") + " <b>" + n + '</b></span>' +
-      '<span class="me-key"><i class="mine-sw l1"></i>used it <i class="mine-sw l2"></i>use often <i class="mine-sw l3"></i>expert</span>' +
-      '<button type="button" class="me-only" aria-pressed="' + (state.mine ? "true" : "false") + '">' + (state.mine ? "Show all tools" : "Only my tools") + '</button>' +
-      '<a href="' + esc(location.origin + "/portfolio/?me=" + encodeURIComponent(meString()) + (ME_NAME ? "&name=" + encodeURIComponent(ME_NAME) : "")) + '">Edit</a>';
+    bar.innerHTML = '<span class="me-title">' + (ME_NAME ? T("{name}'s tools", { name: esc(ME_NAME) }) : T("Your tools")) + " <b>" + n + '</b></span>' +
+      '<span class="me-key"><i class="mine-sw l1"></i>' + T("used it") + ' <i class="mine-sw l2"></i>' + T("use often") + ' <i class="mine-sw l3"></i>' + T("expert") + "</span>" +
+      '<button type="button" class="me-only" aria-pressed="' + (state.mine ? "true" : "false") + '">' + (state.mine ? T("Show all tools") : T("Only my tools")) + '</button>' +
+      '<a href="' + esc(location.origin + home + "/portfolio/?me=" + encodeURIComponent(meString()) + (ME_NAME ? "&name=" + encodeURIComponent(ME_NAME) : "")) + '">' + T("Edit") + "</a>";
     stage.parentNode.insertBefore(bar, stage);
     bar.querySelector(".me-only").addEventListener("click", function () { state.mine = !state.mine; render(); });
   }
@@ -2162,7 +2187,10 @@
       else a.removeAttribute("aria-current");
     });
     var v = viewInfo(), name = subName();
-    document.title = v.title + (name ? ": " + name : "") + " | Flisk DevEx Roadmap";
+    // The link to the other language follows the open sub-tab.
+    var other = document.getElementById("lang");
+    if (other) other.pathname = base + (zh ? "" : "/zh") + pathFor(state.sub).slice(home.length);
+    document.title = v.title + (name ? T(": ") + name : "") + " | Flisk DevEx Roadmap";
     var filters = v.subtabs === "families" || v.subtabs === "roles" || v.subtabs === "skills";
     document.querySelectorAll(".all-list tbody tr[data-sub]").forEach(function (tr) {
       tr.hidden = filters && !!state.sub && tr.getAttribute("data-sub") !== state.sub;
@@ -2170,7 +2198,7 @@
   }
 
   function pathFor(sub) {
-    return base + "/" + state.view + "/" + (sub ? sub + "/" : "");
+    return home + "/" + state.view + "/" + (sub ? sub + "/" : "");
   }
   function query() {
     var p = [];
@@ -2201,7 +2229,7 @@
   });
 
   window.addEventListener("popstate", function () {
-    var parts = location.pathname.slice(base.length).split("/").filter(Boolean);
+    var parts = location.pathname.slice(home.length).split("/").filter(Boolean);
     if (parts[0] && parts[0] !== state.view) {
       location.reload();
       return;
@@ -2234,7 +2262,7 @@
   } catch (e) {}
 
   // The build time in the URL keeps a deploy from being paired with the previous deploy's data.
-  fetch(base + "/assets/data.json?v=" + encodeURIComponent(app.dataset.v || ""))
+  fetch(base + (zh ? "/assets/data.zh.json?v=" : "/assets/data.json?v=") + encodeURIComponent(app.dataset.v || ""))
     .then(function (r) { return r.json(); })
     .then(function (d) {
       prep(d);
@@ -2245,6 +2273,6 @@
       render();
     })
     .catch(function () {
-      stage.innerHTML = '<p class="stage-error">The chart could not load. The table below has every tool.</p>';
+      stage.innerHTML = '<p class="stage-error">' + (zh ? "图表无法加载。下方的表格列出了每个工具。" : "The chart could not load. The table below has every tool.") + "</p>";
     });
 })();

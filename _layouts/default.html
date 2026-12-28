@@ -1,22 +1,29 @@
+{%- include view-context.html -%}
+{%- comment -%} There is a Chinese page for every view page and for each page with `translated: true`. {%- endcomment -%}
+{%- if page.view or page.translated -%}
+  {%- assign en_url = page.url -%}
+  {%- if page.lang == "zh" -%}{%- assign en_url = page.url | remove_first: "/zh" -%}{%- endif -%}
+  {%- assign zh_url = en_url | prepend: "/zh" -%}
+{%- endif -%}
 <!doctype html>
-<html lang="{{ site.lang }}">
+<html lang="{% if page.lang == "zh" %}zh-Hans{% else %}{{ site.lang }}{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {%- include flisk-analytics.html -%}
-  {%- include view-context.html -%}
-  {%- assign page_title = site.title | append: " | " | append: site.tagline -%}
-  {%- assign page_desc = site.description | strip -%}
+  {%- assign page_title = site.tagline | t | prepend: " | " | prepend: site.title -%}
+  {%- assign page_desc = site.description | strip | t -%}
   {%- if cur_view -%}
     {%- assign page_title = cur_view.title -%}
-    {%- if cur_sub_name -%}{%- assign page_title = page_title | append: ": " | append: cur_sub_name -%}{%- endif -%}
+    {%- assign colon = ": " | t -%}
+    {%- if cur_sub_name -%}{%- assign page_title = page_title | append: colon | append: cur_sub_name -%}{%- endif -%}
     {%- assign page_title = page_title | append: " | " | append: site.title -%}
     {%- assign page_desc = cur_view.blurb -%}
   {%- elsif page.title -%}
-    {%- assign page_title = page.title | append: " | " | append: site.title -%}
+    {%- assign page_title = page.title | t | append: " | " | append: site.title -%}
   {%- endif -%}
   {%- comment -%} The home page names the product first: "<title>: <what it does>", from home_title in _config.yml. {%- endcomment -%}
-  {%- if page.url == "/" and site.home_title -%}{%- assign page_title = site.home_title -%}{%- endif %}
+  {%- if en_url == "/" and site.home_title -%}{%- assign page_title = site.home_title | t -%}{%- endif %}
   <title>{{ page_title | escape }}</title>
   <meta name="description" content="{{ page_desc | escape }}">
   <meta property="og:type" content="website">
@@ -28,7 +35,7 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The DevEx Roadmap: 376 developer tools on an adoption radar">
+  <meta property="og:image:alt" content="{{ "The DevEx Roadmap: 376 developer tools on an adoption radar" | t }}">
   <meta name="twitter:image" content="{{ '/assets/og.png' | absolute_url }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ page_title | escape }}">
@@ -38,6 +45,11 @@
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url }}">
   <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {%- if en_url %}
+  <link rel="alternate" hreflang="en" href="{{ en_url | absolute_url }}">
+  <link rel="alternate" hreflang="zh" href="{{ zh_url | absolute_url }}">
+  <link rel="alternate" hreflang="x-default" href="{{ en_url | absolute_url }}">
+  {%- endif %}
 
   <script>
     // Dark first. A saved choice wins; storage can be blocked, so fail quietly.
@@ -52,23 +64,28 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{{ "Skip to content" | t }}</a>
 
   <header class="site-header">
     <div class="wrap bar">
-      <a class="brand" href="{{ '/' | relative_url }}">
+      <a class="brand" href="{{ '/' | prepend: home | relative_url }}">
         <img src="{{ '/assets/favicon.svg' | relative_url }}" alt="" width="20" height="20">
         <span>{{ site.title }}</span>
       </a>
-      {%- assign hook_total = 0 -%}{%- for fam in site.data.families -%}{%- assign hn = site.data.tools[fam.id] | size -%}{%- assign hook_total = hook_total | plus: hn -%}{%- endfor %}
-      <span class="hook">{{ hook_total }} dev tools · {{ site.data.roles.roles | size }} roles · {{ site.data.skill_list | size }} agent skills · scored by a checklist, not opinions</span>
-      <nav class="nav" aria-label="Primary">
-        <a href="{{ '/findings/' | relative_url }}">Findings</a>
-        <a class="nav-extra" href="{{ '/about/' | relative_url }}">How it works</a>
-        <a class="nav-extra" href="{{ '/badges/' | relative_url }}">Badges</a>
-        <a class="nav-extra" href="{{ site.data.cmd.site }}" rel="noopener">Commands</a>
+      {%- assign hook_total = 0 -%}{%- for fam in data.families -%}{%- assign hn = data.tools[fam.id] | size -%}{%- assign hook_total = hook_total | plus: hn -%}{%- endfor %}
+      <span class="hook">{{ hook_total }} {{ "dev tools" | t }} · {{ data.roles.roles | size }} {{ "roles" | t }} · {{ data.skill_list | size }} {{ "agent skills" | t }} · {{ "scored by a checklist, not opinions" | t }}</span>
+      <nav class="nav" aria-label="{{ "Primary" | t }}">
+        <a href="{{ '/findings/' | prepend: home | relative_url }}">{{ "Findings" | t }}</a>
+        <a class="nav-extra" href="{{ '/about/' | prepend: home | relative_url }}">{{ "How it works" | t }}</a>
+        <a class="nav-extra" href="{{ '/badges/' | prepend: home | relative_url }}">{{ "Badges" | t }}</a>
+        <a class="nav-extra" href="{{ data.cmd.site }}" rel="noopener">{{ "Commands" | t }}</a>
         <a href="{{ site.repo_url }}" rel="noopener">GitHub</a>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme">Theme</button>
+        {%- if page.lang == "zh" %}
+        <a id="lang" href="{{ en_url | relative_url }}" hreflang="en" lang="en">English</a>
+        {%- else %}
+        <a id="lang" href="{{ zh_url | default: '/zh/' | relative_url }}" hreflang="zh" lang="zh-Hans">中文</a>
+        {%- endif %}
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="{{ "Switch theme" | t }}">{{ "Theme" | t }}</button>
       </nav>
     </div>
   </header>
@@ -80,19 +97,26 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>
-        {%- assign meta = site.data.meta -%}
+        {%- assign meta = data.meta -%}
+        {%- if page.lang == "zh" %}{% include zh/footer.html %}{% else %}
         Community-edited, published by <a href="{{ meta.publisher_url }}" rel="noopener">{{ meta.publisher }}</a>. {{ meta.publisher }} is on the map too, scored by the same rubric as every other tool.
         First seeded {{ meta.seeded }}, so check the sources.
         Wrong dot? <a href="{{ site.repo_url }}/blob/main/CONTRIBUTING.md" rel="noopener">Fix it on GitHub</a>.
         Commands side by side: <a href="https://cmd.flisk.si" rel="noopener">cmd.flisk.si</a>. Add a tool to your stack: <a class="fl" href="https://tools.flisk.si/" rel="noopener"><img src="https://tools.flisk.si/favicon.ico" alt="" width="14" height="14" loading="lazy">tools.flisk.si</a>.
         Made a cheat sheet about an IT topic? <a href="https://learn.flisk.si/teach" rel="noopener">Create your course</a> on Flisk Learn.
         Privacy: the typeface Flisk Sans loads from GitHub (the stylesheet from flisk.si), so GitHub receives your IP address.
+        {%- endif %}
       </p>
       <p><a href="https://devhunt.org/tool/devex-roadmap" target="_blank" rel="noopener" title="DevEx Roadmap on DevHunt"><img src="https://devhunt.org/badge/devex-roadmap.svg" alt="DevEx Roadmap - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p>
     </div>
   </footer>
 
   <script>
+    // The other language opens with the same search, comparison or shared portfolio.
+    document.getElementById("lang").addEventListener("click", function () {
+      this.search = location.search;
+      this.hash = location.hash;
+    });
     (function () {
       var b = document.getElementById("theme-toggle");
       if (!b) return;

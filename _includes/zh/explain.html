@@ -1,0 +1,48 @@
+    {%- case view_id %}
+    {%- when "compass" %}
+    <h2>一个点的位置是怎么来的</h2>
+    <p>没有人手动摆放这些点。每满足一项得 10 分。得分相同的工具会聚成一小簇。</p>
+    <div class="explain-cols">
+      {%- assign axes = "dx,parity" | split: "," %}
+      {%- for ax in axes %}
+      {%- assign a = rubric[ax] %}
+      <div>
+        <h3>{{ a.title }} <small>{% if ax == "dx" %}左 → 右{% else %}下 → 上{% endif %}</small></h3>
+        {%- if a.explain %}<p>{{ a.explain }}</p>{% endif %}
+        <ol class="criteria">
+          {%- for c in a.criteria %}<li><strong>{{ c.label }}。</strong>{{ c.help }}</li>{% endfor %}
+        </ol>
+      </div>
+      {%- endfor %}
+    </div>
+    {%- when "radar" %}
+    <h2>各个环的含义</h2>
+    <ul class="rings">
+      {%- for r in rubric.rings %}<li class="ring-{{ r.id }}"><strong>{{ r.label }}。</strong>{{ r.help }}</li>{% endfor %}
+    </ul>
+    <p>点的形状表示许可证：● 开源，■ 免费或有免费版，◆ 付费。每个工具都链接到决定其所在环的发布页面或公告。</p>
+    {%- when "lab" %}
+    <h2>如何看懂一个方块</h2>
+    <p>网格会自动铺满窗口，因此窗口较小时，每个方块显示的内容也较少。左上角是元素编号，右上角是许可证（OS 开源，Fr 免费，Fm 有免费版，Pd 付费）。大字母是符号，底部的色条表示所在的环。提示框中的分子式是它在罗盘上的两个得分：<code>E</code> 表示好用，<code>B</code> 表示适合大型真实系统，满分均为 10。</p>
+    {%- when "journeys" %}
+    <h2>如何看懂学习路线</h2>
+    <p>每一站是一个级别。先学主线上的工具，支线上的值得了解。只有当 Flisk 现在就能完成全部工作（<span class="fl-key fl-yes">现已支持</span>）或部分工作（<span class="fl-key fl-partial">部分支持</span>）时，它才会出现在该级别；还做不到的地方就不列出。缺口在 <a href="{{ journeys.flisk_issue }}" rel="noopener">Flisk 仓库</a>中跟踪。</p>
+    {%- when "roles" %}
+    <h2>如何看懂岗位卡片</h2>
+    <p>每张卡片是一个岗位。彩色条显示该岗位侧重哪些类别的工具。<strong>%</strong> 是提到该工具的招聘广告所占比例，每家雇主的权重相同：<strong>必备</strong>从 25% 起，<strong>日常</strong>从 10% 起，其余为<strong>值得了解</strong>。在卡片上方选择国家，看看有何不同。没有 % 的工具是我们自己的建议；如果使用该职位名称的广告太少，整张卡片也都是我们的建议。<strong>★</strong> 标出该岗位的关键工具，它们使该岗位区别于工具相近的其他岗位。悬停某个工具，会在所有用到它的卡片上点亮；点击即可比较。<strong>课程</strong>是 <a href="https://learn.flisk.si/" rel="noopener">Flisk Learn</a> 上的课程和实验，只有当其中一门教授该岗位的部分工作时才会显示。</p>
+    {%- when "skills" %}
+    <h2>技能是如何测试的</h2>
+    <p>技能是一个文件，教 AI 编程智能体完成某项工作。我们用便宜的小模型（Haiku）测试每个技能，因为小模型能做对，大模型也能。</p>
+    <ol class="criteria">
+      <li><strong>选对。</strong>Haiku 像真实的智能体一样看到技能列表，并收到 3 个请求：2 个应该使用该技能，1 个只是听起来相似。每正确处理一个请求得 1 分。</li>
+      <li><strong>做对。</strong>Haiku 阅读完整的技能和一个真实请求，然后说出第一步。再由另一次 Haiku 调用，对照技能的要求检查这一步。</li>
+    </ol>
+    <p>得分：每个选对的请求得 1 分（共 3 分），做对再得 2 分，满分 5 分，换算为 100 分制显示。越靠右越好。绿色为 80 分及以上，琥珀色为 50 到 79 分，红色低于 50 分。选择一类技能，可按从高到低查看排行榜。Haiku 挑选时只看到同一仓库的技能，就像你安装了那一套。测试问题由更强的模型根据每个技能自身的文字编写，因此不会用技能没有声称的能力来评分。测试问题和 Haiku 的回答为英文原文。{% if data.skill_evals.model %}最近一次运行：{{ data.skill_evals.model }}，{{ data.skill_evals.ran | slice: 0, 10 }}。{% endif %}</p>
+    {%- when "portfolio" %}
+    <h2>技能档案如何运作</h2>
+    <p>只给你真正用过的工具打分：<b>1</b> 用过，<b>2</b> 常用，<b>3</b> 精通。最匹配的岗位来自<a href="{{ '/zh/roles/' | relative_url }}">岗位</a>标签中的 {{ data.roles.roles | size }} 套岗位工具：必备工具计 3 分，日常工具计 2 分，值得了解的工具计 1 分，再乘以你的水平。许多岗位都用 GitHub Actions 或 Terraform 这类通用工具，因此如果你没有给某岗位的任何关键工具（卡片上标 ★）打分，匹配度会减半。技能图谱按工具类别累加你的评分。</p>
+    <p>你的评分保存在浏览器和页面链接中，因此链接<em>就是</em>你的页面。在你点击<strong>发布我的简历</strong>之前，不会向任何地方发送数据；点击后，你的评分和名字会发送到 pages.flisk.si，生成公开的简历页面，你可以用得到的链接更新或删除它。发布需要用 GitHub 登录（我们只读取你的公开用户名）：每个 GitHub 账号一份简历，地址为 pages.flisk.si/@你的用户名/cv/。你也可以把它下载成单个网页，自行托管。</p>
+    {%- when "ask" %}
+    <h2>提问如何运作</h2>
+    <p>提问从不调用 AI。它在本站数据中找到你写出的工具并并排显示，使用与罗盘相同的清单。写出一个工具，可看到最接近的替代品。写出一类工具，例如“包管理器”或“智能体框架”，可看到其中最好的几个。工具名称请用英文。如果还想听意见，可以把问题和数据交给你自己的 AI。</p>
+    {%- endcase %}

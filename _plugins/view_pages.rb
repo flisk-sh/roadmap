@@ -19,13 +19,14 @@ module Roadmap
   end
 
   class ViewPage < Jekyll::PageWithoutAFile
-    def initialize(site, dir, view, sub)
+    def initialize(site, dir, view, sub, lang)
       @site = site
       @base = site.source
       @dir = dir
       @name = "index.html"
       process(@name)
       self.data = { "layout" => "view", "view" => view["id"], "sub" => sub }
+      data["lang"] = lang if lang
       self.content = ""
     end
   end
@@ -55,14 +56,19 @@ module Roadmap
     priority :low
 
     def generate(site)
+      add(site, "", nil)
+      add(site, "zh/", "zh")
+    end
+
+    def add(site, root, lang)
       views = site.data.dig("meta", "views") || []
       views.each_with_index do |view, index|
-        site.pages << ViewPage.new(site, "", view, nil) if index.zero?
+        site.pages << ViewPage.new(site, root, view, nil, lang) if index.zero?
         # Every view has a page of its own at /<view>/; Journeys shows its first track there.
         subs = [nil] + Roadmap.subtab_list(site, view["subtabs"]).map { |s| s["id"] }
         subs.each do |sub|
-          dir = sub ? "#{view['id']}/#{sub}" : view["id"]
-          site.pages << ViewPage.new(site, dir, view, sub)
+          dir = sub ? "#{root}#{view['id']}/#{sub}" : "#{root}#{view['id']}"
+          site.pages << ViewPage.new(site, dir, view, sub, lang)
         end
       end
     end
