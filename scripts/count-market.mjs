@@ -14,10 +14,14 @@ export const ROLES = {
 // Titles that hold a role's words but are another job.
 const OTHER_JOB = /\b(manager|director|head of|vp|recruit\w*|sales|account|solutions?|support|marketing|designer|intern(ship)?|working student|lead gen|hardware|product manager|partner|customer|deployed|analyst|counsel|success|security|test|qa|sdet|data ?cent\w+|mechanical|electrical|gtm|infrastructure|platform reliability|research)\b/i;
 
-const STATES = /, (CA|NY|WA|TX|MA|IL|CO|GA|NC|VA|FL|PA|OR|UT|AZ|MD|NJ|DC|OH|MI|MN|TN)\b/;
+const STATES = /, (A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b/;
+// Georgia is left out: it is a country too.
+const STATE_NAMES = /\b(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|west virginia|wisconsin|wyoming)\b/i;
 const US = /united states|\busa?\b|u\.s\.|san francisco|new york|\bnyc\b|seattle|austin|boston|chicago|los angeles|denver|atlanta|palo alto|mountain view|menlo park|san mateo|san jose|sunnyvale|santa clara|bay area|washington|portland|miami|dallas|houston|philadelphia|san diego|redwood city|bellevue/i;
+// Two letters after a comma can be another country's code: "Bengaluru, IN", "Berlin, DE".
+const ELSEWHERE = /bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|chennai|mumbai|delhi|berlin|munich|hamburg|cologne|frankfurt|stuttgart|canada|india|germany|israel/i;
 export const PLACES = {
-  us: (l) => US.test(l) || STATES.test(l),
+  us: (l) => US.test(l) || STATE_NAMES.test(l) || (STATES.test(l) && !ELSEWHERE.test(l)),
   'san-francisco': (l) => /san francisco|bay area|palo alto|mountain view|menlo park|san mateo|sunnyvale|santa clara|san jose|redwood city|\bSF\b/i.test(l),
   india: (l) => /\bindia\b|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|chennai|mumbai|\bdelhi\b/i.test(l),
   bangalore: (l) => /bengaluru|bangalore/i.test(l),
@@ -36,7 +40,7 @@ export const SKILLS = {
   'Distributed systems': /distributed systems/i, Spring: /spring ?boot|\bspring framework/i, Observability: /observability/i,
   React: /\bReact(\.?js)?\b(?! Native)/, 'Next.js': /next\.?js/i, Vue: /\bvue(\.?js)?\b/i, Angular: /\bangular\b/i, HTML: /\bhtml5?\b/i, CSS: /\bcss3?\b/i,
   Tailwind: /tailwind/i, Accessibility: /wcag|\ba11y\b|web accessib|accessibility (standards|best|guidelines|requirements|and performance|, )|accessible (ui|user|web|interfaces|components|products|experiences)|(performance|usability|responsive\w*|semantic html),? (and )?accessibility/i,
-  'Design systems': /design systems?/i, 'Web performance': /performance optimi[sz]|web performance|core web vitals/i, Webpack: /webpack/i, Vite: /\bvite\b/i,
+  'Design systems': /design systems?/i, 'Web performance': /(web|front[- ]?end|page|browser|rendering) performance|core web vitals/i, Webpack: /webpack/i, Vite: /\bvite\b/i,
   Vitest: /vitest/i, Jest: /\bjest\b/i, Playwright: /playwright/i, Cypress: /cypress/i, Storybook: /storybook/i, Redux: /redux/i, 'React Native': /react native/i,
   Figma: /\bfigma\b/i, Testing: /unit test|automated test|end-to-end test|e2e/i,
   LLMs: /\bllms?\b|large language model/i, RAG: /\bRAG\b|[Rr]etrieval[- ][Aa]ugmented/, 'AI agents': /\bagents?\b|agentic/i, Evals: /\bevals?\b|\b(llm|model|ai|agent|offline|online|automated) evaluations?\b|\bevaluation (frameworks?|pipelines?|harness(es)?|suites?|metrics|datasets?|systems?)\b/i,
@@ -74,10 +78,12 @@ export function count(ads) {
 
 const entity = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
 const decode = (s) => s.replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, e) => entity[e]);
-const plain = (html) => decode(decode(html ?? '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const strip = (html) => decode((html ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+/** Greenhouse sends its HTML escaped. Open it once, take the tags out, and only then open the text, so "<100ms" is not a tag. */
+export const plain = (escaped) => strip(decode(escaped ?? ''));
 const READ = {
   greenhouse: async (c, get) => (await get(`https://boards-api.greenhouse.io/v1/boards/${c}/jobs?content=true`)).jobs.map((j) => ({ company: c, title: j.title, location: j.location?.name ?? '', text: plain(j.content) })),
-  lever: async (c, get) => (await get(`https://api.lever.co/v0/postings/${c}?mode=json`)).map((j) => ({ company: c, title: j.text, location: (j.categories?.allLocations ?? [j.categories?.location ?? '']).join(' | '), text: plain([j.descriptionPlain, ...(j.lists ?? []).map((x) => `${x.text} ${x.content}`), j.additionalPlain].join(' ')) })),
+  lever: async (c, get) => (await get(`https://api.lever.co/v0/postings/${c}?mode=json`)).map((j) => ({ company: c, title: j.text, location: (j.categories?.allLocations ?? [j.categories?.location ?? '']).join(' | '), text: [j.descriptionPlain, ...(j.lists ?? []).map((x) => `${x.text} ${strip(x.content)}`), j.additionalPlain].join(' ') })),
 };
 async function main() {
   const boards = JSON.parse(readFileSync(new URL('market-boards.json', import.meta.url), 'utf8'));
