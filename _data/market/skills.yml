@@ -1,0 +1,74 @@
+# Skills from job ads that a role card can show, drawn like the tools: `fam` gives the color (a family of _data/tools),
+# `tool` is the catalogue tool that is the same thing, `logo` a file in assets/logos/ without its ending.
+# A skill with a catalogue tool of the same name needs no line. A skill without a line, such as "Distributed systems",
+# is an idea and not a technology: it is counted, but the cards leave it out.
+"React": { fam: frameworks, logo: skill-react }
+"Vue": { fam: frameworks, logo: skill-vuedotjs }
+"Angular": { fam: frameworks, logo: skill-angular }
+"Redux": { fam: frameworks, logo: skill-redux }
+"React Native": { fam: frameworks, logo: skill-react }
+"Tailwind": { fam: frameworks, logo: skill-tailwindcss }
+"Jetpack Compose": { fam: frameworks, logo: skill-jetpackcompose }
+"SwiftUI": { fam: frameworks, logo: skill-swift }
+"Node.js": { fam: frameworks, logo: skill-nodedotjs }
+"TypeScript": { fam: foundations, logo: skill-typescript }
+"JavaScript": { fam: foundations, logo: skill-javascript }
+"Python": { fam: foundations, logo: skill-python }
+"Go": { fam: foundations, logo: skill-go }
+"Java": { fam: foundations, logo: skill-openjdk }
+"Kotlin": { fam: foundations, logo: skill-kotlin }
+"Swift": { fam: foundations, logo: skill-swift }
+"Rust": { fam: foundations, logo: skill-rust }
+"C++": { fam: foundations, logo: skill-cplusplus }
+"C# / .NET": { fam: foundations, logo: skill-dotnet }
+"Ruby": { fam: foundations, logo: skill-ruby }
+"PHP": { fam: foundations, logo: skill-php }
+"HTML": { fam: foundations, logo: skill-html5 }
+"CSS": { fam: foundations, logo: skill-css3 }
+"Bash": { fam: foundations, logo: skill-gnubash }
+"Webpack": { fam: foundations, logo: skill-webpack }
+"Linux": { fam: containers, logo: skill-linux }
+"SQL": { fam: services }
+"GraphQL": { fam: services, logo: skill-graphql }
+"PostgreSQL": { fam: services, logo: skill-postgresql }
+"MySQL": { fam: services, logo: skill-mysql }
+"MongoDB": { fam: services, logo: skill-mongodb }
+"Redis": { fam: services, logo: skill-redis }
+"Kafka": { fam: services, logo: skill-apachekafka }
+"Spark": { fam: services, logo: skill-apachespark }
+"Flink": { fam: services, logo: skill-apacheflink }
+"Airflow": { fam: services, logo: skill-apacheairflow }
+"dbt": { fam: services, logo: skill-dbt }
+"Snowflake": { fam: services, logo: skill-snowflake }
+"Databricks": { fam: services, logo: skill-databricks }
+"BigQuery": { fam: services, logo: skill-googlebigquery }
+"AWS": { fam: platform, logo: skill-amazonwebservices }
+"Azure": { fam: platform }
+"Google Cloud": { fam: platform, logo: skill-googlecloud }
+"Splunk": { fam: platform, logo: skill-splunk }
+"iOS": { fam: environments, logo: skill-apple }
+"Android": { fam: environments, logo: skill-android }
+"PyTorch": { fam: agents, logo: skill-pytorch }
+"TensorFlow": { fam: agents, logo: skill-tensorflow }
+"scikit-learn": { fam: agents, logo: skill-scikitlearn }
+"JAX": { fam: agents }
+"CUDA": { fam: agents, logo: skill-nvidia }
+"Ray": { fam: agents, logo: skill-ray }
+"MLflow": { fam: agents, logo: skill-mlflow }
+"SageMaker": { fam: agents }
+"Bedrock": { fam: agents }
+"OpenAI": { fam: agents, logo: skill-openai }
+"Claude": { fam: agents, logo: skill-anthropic }
+"Jest": { fam: inner-loop, logo: skill-jest }
+"Cypress": { fam: inner-loop, logo: skill-cypress }
+"Selenium": { fam: inner-loop, logo: skill-selenium }
+"Appium": { fam: inner-loop, logo: skill-appium }
+"Figma": { fam: inner-loop, logo: skill-figma }
+"gRPC": { fam: services }
+"Docker": { tool: docker-engine }
+"GitLab CI": { tool: gitlab-ci }
+"CloudFormation": { tool: cloudformation }
+"Spring": { tool: spring-boot }
+"Spring Boot": { tool: spring-boot }
+"MCP": { tool: model-context-protocol }
+"SQLAlchemy": { tool: sqlalchemy }

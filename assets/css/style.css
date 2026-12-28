@@ -847,6 +847,17 @@ body.cmp-open { overflow: hidden; }
 .tok.is-key { border-color: var(--c); }
 .tok-key { font-style: normal; font-size: 0.6rem; color: var(--c); margin-left: -0.1rem; }
 .tok.is-hot .tok-key { color: #0b0b10; }
+.tok-p { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 400; color: var(--muted); }
+.tok.is-hot .tok-p { color: #0b0b10; }
+.tok-skill { cursor: default; }
+.role-src { margin: auto 0 0; padding-top: 0.3rem; font-size: 0.7rem; line-height: 1.4; color: var(--muted); }
+.role-src a { color: inherit; }
+.places { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-bottom: 0.7rem; }
+.places .slot-label { padding: 0 0.4rem 0 0; }
+.place { font: inherit; font-size: 0.75rem; min-height: 1.75rem; padding: 0.15rem 0.65rem; color: var(--muted); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-pill); cursor: pointer; }
+.place:hover { color: var(--text); border-color: var(--accent); }
+.place[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: var(--accent-tint); }
+.place:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* Skills: the swarm */
 .stage svg.swarm { max-height: none; }

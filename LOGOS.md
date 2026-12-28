@@ -4,6 +4,7 @@ Tool logos in `assets/logos/` are shown next to tool names. They are the propert
 
 - **`<tool id>.svg`**: monochrome marks from [Simple Icons](https://simpleicons.org) (CC0 1.0, license below). The page draws them in the text color.
 - **`<tool id>.png`**: the project's own GitHub organization avatar, used only where a project has its own organization and Simple Icons has no mark. Vendor-wide organizations (AWS, Microsoft, OpenAI) are not used.
+- **`skill-<name>.svg`**: marks from Simple Icons for languages, clouds and databases that job ads name and the catalogue does not have (`_data/market/skills.yml`).
 - A tool with neither file shows its two or three letter symbol instead.
 
 To add or replace a logo, drop `<tool id>.svg` or `<tool id>.png` into `assets/logos/`. Nothing else needs editing. If both exist, the SVG wins.

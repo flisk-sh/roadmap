@@ -423,13 +423,21 @@
                                   "additionalProperties": false
                                 }
                               }
+                            },
+                            "names": {
+                              "type": "object",
+                              "description": "Role to the skill that picks its ads, for specialties that few titles name.",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
                             }
                           },
                           "required": [
                             "counted",
                             "ads",
                             "employers",
-                            "roles"
+                            "roles",
+                            "names"
                           ],
                           "additionalProperties": false
                         },
@@ -521,11 +529,31 @@
                             "about"
                           ],
                           "additionalProperties": false
+                        },
+                        "skills": {
+                          "type": "object",
+                          "description": "How a role card draws a skill from the ads: its color family, its logo file, or the catalogue tool that is the same thing.",
+                          "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "fam": {
+                                "type": "string"
+                              },
+                              "logo": {
+                                "type": "string"
+                              },
+                              "tool": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       },
                       "required": [
                         "counted",
-                        "published"
+                        "published",
+                        "skills"
                       ],
                       "additionalProperties": false,
                       "description": "What job ads ask for, per role and place. `counted` is our own count, `published` holds other people's, each with its page."

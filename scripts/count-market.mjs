@@ -99,8 +99,16 @@ export const SKILLS = {
   'Penetration testing': /penetration test|pentest/i, OWASP: /owasp/i, 'SOC 2': /soc ?2/i, Salesforce: /salesforce/i, Webhooks: /webhooks?/i, 'System design': /system design/i,
   'Docker Compose': /docker[ -]compose/i, Testcontainers: /testcontainers/i, Flyway: /flyway/i, SQLAlchemy: /sqlalchemy/i, WireMock: /wiremock/i, Prisma: /\bprisma\b/i,
 };
+// Tools on the role cards that an ad names in just this spelling. Tools with an everyday word for a name (Port, act, Just) can't be counted.
+for (const name of ['Testcontainers', 'Flyway', 'Liquibase', 'Prisma', 'WireMock', 'Sentry', 'LocalStack', 'MinIO', 'pnpm', 'esbuild', 'Turborepo', 'npm', 'Rollup', 'Supabase', 'Gradle', 'Maven', 'Expo', 'Quarkus', 'Django', 'Laravel',
+  'Alembic', 'Bicep', 'Dapr', 'Semantic Kernel', 'Crossplane', 'Backstage', 'Jaeger', 'Trivy', 'Terragrunt', 'Kustomize', 'OpenTofu', 'Podman', 'Snyk', 'Renovate', 'Dependabot', 'Claude Code', 'Codex', 'GitHub Copilot', 'Langfuse', 'LangSmith',
+  'LiteLLM', 'Braintrust', 'Qdrant', 'Temporal', 'NestJS', 'Ollama', 'Lerna', 'Nx', 'AWS CDK', 'AWS SAM', 'HashiCorp Vault', 'Grafana Loki', 'Ruby on Rails', 'Docker Compose']) SKILLS[name] ??= new RegExp(`\\b${name}\\b`);
+Object.assign(SKILLS, { 'Ruby on Rails': /\brails\b/i, 'HashiCorp Vault': /\bVault\b/, 'Grafana Loki': /\bLoki\b/, 'GitHub Copilot': /\bCopilot\b/, 'Entity Framework Core': /entity framework/i });
 // By board name in market-boards.json. A test keeps the two in step.
 export const OWN = { databricks: ['Databricks', 'Spark', 'MLflow'], pulumicorporation: ['Pulumi'], mongodb: ['MongoDB'], gitlab: ['CI/CD', 'GitLab CI'], datadog: ['Datadog', 'Observability'], grafanalabs: ['Grafana', 'Prometheus', 'Observability', 'OpenTelemetry'], anthropic: ['Claude', 'LLMs'], figma: ['Figma'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
+
+/** Role to the skill that picks its ads. */
+const NAMES = Object.fromEntries(Object.entries(ROLES).filter(([, r]) => r.names).map(([id, r]) => [id, r.names]));
 
 /** ads: [{ company, title, location, text }] -> { role: { place: { ads, employers, skills: { name: percent } } } } */
 export function count(ads) {
@@ -149,7 +157,7 @@ async function main() {
   if (failed.length > 0.2 * (employers + failed.length)) throw new Error(`${failed.length} employers did not answer; nothing written`);
   // Sorted, so the same ads give the same file whatever order the answers came in.
   ads.sort((a, b) => (`${a.company}|${a.title}|${a.location}` < `${b.company}|${b.title}|${b.location}` ? -1 : 1));
-  writeFileSync(new URL('../_data/market/counted.json', import.meta.url), `${JSON.stringify({ counted: new Date().toISOString().slice(0, 10), ads: ads.length, employers, roles: count(ads) }, null, 1)}\n`);
+  writeFileSync(new URL('../_data/market/counted.json', import.meta.url), `${JSON.stringify({ counted: new Date().toISOString().slice(0, 10), ads: ads.length, employers, names: NAMES, roles: count(ads) }, null, 1)}\n`);
   console.log(`${ads.length} ads, ${employers} employers, ${failed.length} did not answer`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
