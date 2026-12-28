@@ -78,7 +78,7 @@ export function count(ads) {
 
 const entity = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
 const decode = (s) => s.replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, e) => entity[e]);
-const strip = (html) => decode((html ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+const strip = (html) => decode((html ?? '').replace(/<[^<>]+>/g, ' ')).replace(/\s+/g, ' ');
 /** Greenhouse sends its HTML escaped. Open it once, take the tags out, and only then open the text, so "<100ms" is not a tag. */
 export const plain = (escaped) => strip(decode(escaped ?? ''));
 const READ = {
