@@ -1,8 +1,6 @@
 # Role cards show what job ads ask for
 
-**2026-12-28:** the first card design is taken back by the owner. The cards look as before, and the counts stay in `data.json` until a design that extends the old card is approved.
-
-Status: proposed, December 28, 2026.
+Status: accepted by the owner, December 28, 2026.
 
 ## What we saw
 
@@ -11,11 +9,14 @@ containers, and those were not on the card at all, because the site lists develo
 
 ## What we decided
 
-A card starts with what job ads ask for, by country, and puts our own tool suggestions under it: **start with**, **then**, **later**.
+The card keeps its design: icons, colors, stars and rows. A chip gets the share of job ads that name it, and one row of country buttons above the cards
+switches all of them. A first version put a separate list on the card; the owner took it back the same day, because it replaced a design that worked.
 
-- **Must have** is named by at least 25%, **every day** by 10 to 24%, **good to know** by 3 to 9%.
-- The countries are the four that most visitors of Flisk sites come from: the United States, China, India and Germany.
-- Fewer than 50 ads give no percentages: the card says how many we found. A role with no place over 50 says that its list is our own advice.
+- The share picks the row: **must have** from 25%, **every day** from 10%, **good to know** below that. Our own tools that ads rarely name stay on the card, under good to know, without a share. Where the numbers are copied from a published
+  top list, a tool that is not in it stays in its row, because the list says nothing about it.
+- Languages, clouds and databases that ads name join the tools: at most six must-haves, five every day and three good to know. `_data/market/skills.yml` says how each is drawn. Ideas such as "distributed systems" are counted and not drawn.
+- The countries are the United States, China, India and Germany. No cities: too few ads, and the owner wants countries only.
+- Fewer than 50 ads give no percentages: the card shows our own list and says so.
 - A specialty that few titles name, such as Java or Kubernetes, is counted from the ads that name it, and the card says so.
 
 ## How we count
@@ -32,6 +33,7 @@ For China, India and Germany these boards hold too few ads for most roles. For B
 - The sources count differently (ads or employers, and different word lists), so a small difference between two countries means nothing.
 - freehire publishes only the eight most named skills per country. A skill that is missing there was not in its first eight; it is not zero.
 - For AI Agent Engineer, China, India and Germany are counted over all machine learning and AI jobs, a wider group.
+- A tool with an everyday word for a name, such as Port or act, can't be counted, so it never gets a share.
 - An ad names a skill for many reasons. It is a sign of demand, not proof that the job needs it.
 
 ## Counting again

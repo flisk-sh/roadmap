@@ -66,9 +66,16 @@ families.each do |fam|
 end
 
 # A logo file must belong to a tool, so a renamed tool does not leave an orphan behind.
+card_skills = load("_data/market/skills.yml")
+skill_logos = card_skills.values.map { |s| s["logo"] }.compact
+card_skills.each do |name, s|
+  errors << "market skill #{name}: unknown tool #{s['tool']}" if s["tool"] && !ids[s["tool"]]
+  errors << "market skill #{name}: unknown family #{s['fam']}" unless s["tool"] || File.exist?(File.join(ROOT, "_data/tools/#{s['fam']}.yml"))
+  errors << "market skill #{name}: no file for #{s['logo']}" if s["logo"] && Dir[File.join(ROOT, "assets/logos/#{s['logo']}.{svg,png}")].empty?
+end
 Dir[File.join(ROOT, "assets/logos/*.{svg,png}")].each do |f|
   id = File.basename(f).sub(/\.(svg|png)\z/, "")
-  errors << "assets/logos/#{File.basename(f)}: no tool with id #{id}" unless ids[id]
+  errors << "assets/logos/#{File.basename(f)}: no tool with id #{id}" unless ids[id] || skill_logos.include?(id)
 end
 
 level_ids = journeys["levels"].map { |l| l["id"] }

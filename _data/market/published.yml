@@ -3,23 +3,17 @@
 # Left out: "AI" and "machine learning" on ai-agent-engineer and "DevOps" on devops-engineer: they name the job, not a skill.
 # Also left out: pages that mix in other jobs (QA in the United States has building inspectors, DevOps in Germany has office IT).
 #
-# places   The buttons on a role card, in order. A place without an entry in `roles` below uses our own count, and has no
-#          button on cards where that count is too small.
+# places   The buttons above the role cards, in order. A place without an entry in `roles` below uses our own count. Where that
+#          is too small, the card shows our own list; a place that is too small for every role has no button.
 # roles    unit   What the percentages are a share of: ads or employers.
 #          about  Optional. Said on the card when the page counts a wider kind of job than the role.
 places:
   - id: us
     name: United States
-  - id: san-francisco
-    name: San Francisco
   - id: china
     name: China
-  - id: beijing
-    name: Beijing
   - id: india
     name: India
-  - id: bangalore
-    name: Bangalore
   - id: germany
     name: Germany
 # Fewer ads than this get no percentages.

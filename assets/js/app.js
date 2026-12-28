@@ -821,14 +821,14 @@
     (D.skills || []).forEach(function (sk) { SKILL_BY_ID[sk.id] = sk; });
   }
 
-  function roleTools(r) {
-    return [].concat(r.core || [], r.daily || [], r.nice || []);
-  }
+  // A language, cloud or database from the ads has no tool page: only its name can match.
+  function skillMatches(x) { return !state.q || x.name.toLowerCase().indexOf(state.q.toLowerCase()) !== -1; }
   function roleMatches(r) {
     if (!state.q) return true;
     var q = state.q.toLowerCase();
     if ((r.name + " " + r.what).toLowerCase().indexOf(q) !== -1) return true;
-    return roleTools(r).some(function (id) { var t = BY_ID[id]; return t && matches(t); });
+    var rows = roleRows(r, askedFor(r, place));
+    return ["core", "daily", "nice"].some(function (k) { return rows[k].some(function (x) { return x.tool ? matches(x.tool) : skillMatches(x); }); });
   }
   function roleTip(r) {
     var g = (D.roles.groups || []).filter(function (x) { return x.id === r.group; })[0];
@@ -837,7 +837,65 @@
       '<p class="tt-sub">A normal day:</p><ul class="tt-day">' + (r.day || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
   }
 
+  // What job ads ask for (_data/market, ADR 0002): one country for all cards.
+  var place = "us";
+  // A place's numbers come from a published count, or from our own when that has enough ads.
+  function askedFor(r, id) {
+    var m = D.market, own = m.counted.roles[r.id], other = m.published.roles[r.id] && m.published.roles[r.id][id];
+    if (other) return other;
+    if (!own || own[id].ads < m.published.least) return null;
+    return { n: own[id].ads, unit: "ads", employers: own[id].employers, about: m.published.about[r.id], read: m.counted.counted, skills: own[id].skills };
+  }
+
+  // The rows of a card: our tools, plus the languages, clouds and databases that ads name, each in the row its share puts it in.
+  function roleRows(r, asked) {
+    var rows = { core: [], daily: [], nice: [] }, own = {}, more = { core: 6, daily: 5, nice: 3 };
+    ["core", "daily", "nice"].forEach(function (k) {
+      (r[k] || []).forEach(function (id) { var t = BY_ID[id]; if (t) own[id] = { id: id, name: t.name, fam: t.fam, sym: t.sym, logo: id, tool: t, row: k }; });
+    });
+    if (asked) {
+      var byName = {}, extra = [];
+      Object.keys(BY_ID).forEach(function (id) { byName[BY_ID[id].name] = id; });
+      // Our own count looked for the tools, so one without a share is rarely named. A published count lists only its
+      // most named skills and says nothing about the rest: those stay in their row.
+      if (!asked.url) Object.keys(own).forEach(function (id) { own[id].row = "nice"; });
+      Object.keys(asked.skills).forEach(function (name) {
+        var s = D.market.skills[name], id = (s && s.tool) || byName[name], p = asked.skills[name];
+        if (id && own[id]) { own[id].p = Math.max(p, own[id].p || 0); return; }
+        if (id) extra.push({ id: id, name: BY_ID[id].name, fam: BY_ID[id].fam, sym: BY_ID[id].sym, logo: id, tool: BY_ID[id], p: p });
+        else if (s) extra.push({ name: name, fam: s.fam, sym: name.slice(0, 2), logo: s.logo, p: p });
+      });
+      var row = function (p) { return p >= 25 ? "core" : p >= 10 ? "daily" : "nice"; };
+      Object.keys(own).forEach(function (id) { if (own[id].p) own[id].row = row(own[id].p); });
+      // The skill that picked the ads is in all of them: it leads the card, without a share.
+      var first = D.market.counted.names[r.id], f = first && D.market.skills[first], t = BY_ID[byName[first]];
+      if (t && own[t.id]) { own[t.id].row = "core"; own[t.id].first = true; }
+      else if (t) rows.core.push({ id: t.id, name: t.name, fam: t.fam, sym: t.sym, logo: t.id, tool: t, first: true });
+      else if (f) rows.core.push({ name: first, fam: f.fam, sym: first.slice(0, 2), logo: f.logo, first: true });
+      extra.sort(function (a, b) { return b.p - a.p; }).forEach(function (x) { if (more[row(x.p)]-- > 0) rows[row(x.p)].push(x); });
+    }
+    Object.keys(own).forEach(function (id) { rows[own[id].row].push(own[id]); });
+    if (asked) Object.keys(rows).forEach(function (k) { rows[k].sort(function (a, b) { return (b.first ? 101 : b.p || 0) - (a.first ? 101 : a.p || 0); }); });
+    return rows;
+  }
+
+  function placeButtons() {
+    var bar = el("div", { class: "places", role: "group", "aria-label": "Job ads from" }, stage);
+    el("span", { class: "slot-label", text: "Job ads from" }, bar);
+    D.market.published.places.forEach(function (p) {
+      if (!D.roles.roles.some(function (r) { return askedFor(r, p.id); })) return;
+      var b = el("button", { type: "button", class: "place", "aria-pressed": String(p.id === place), text: p.name }, bar);
+      b.addEventListener("click", function () {
+        place = p.id;
+        render();
+        var again = document.querySelector('.place[aria-pressed="true"]');
+        if (again) again.focus({ preventScroll: true });
+      });
+    });
+  }
+
   function renderRoles() {
+    placeButtons();
     var roles = ((D.roles && D.roles.roles) || []).filter(function (r) { return !state.sub || r.group === state.sub; });
     var grid = el("div", { class: "roles" }, stage);
     roles.forEach(function (r, i) {
@@ -846,10 +904,11 @@
       el("h3", { text: r.name }, head);
       el("p", { text: r.what }, head);
 
+      var asked = askedFor(r, place), rows = roleRows(r, asked);
       // The strip: which families this job leans on, weighted 3 / 2 / 1 for must have / daily / nice.
       var weight = {};
       [["core", 3], ["daily", 2], ["nice", 1]].forEach(function (k) {
-        (r[k[0]] || []).forEach(function (id) { var t = BY_ID[id]; if (t) weight[t.fam] = (weight[t.fam] || 0) + k[1]; });
+        rows[k[0]].forEach(function (x) { weight[x.fam] = (weight[x.fam] || 0) + k[1]; });
       });
       var total = Object.keys(weight).reduce(function (a, k) { return a + weight[k]; }, 0) || 1;
       var strip = el("div", { class: "role-strip", "aria-hidden": "true" }, card);
@@ -859,19 +918,19 @@
       });
 
       [["core", "Must have"], ["daily", "Every day"], ["nice", "Good to know"]].forEach(function (k) {
-        var ids = r[k[0]] || [];
-        if (!ids.length) return;
+        if (!rows[k[0]].length) return;
         var row = el("div", { class: "slot slot-" + k[0] }, card);
         el("span", { class: "slot-label", text: k[1] }, row);
         var list = el("div", { class: "slot-items" }, row);
-        ids.forEach(function (id) {
-          var t = BY_ID[id];
-          if (!t) return;
-          var key = (r.key || []).indexOf(id) !== -1;
-          var tok = el("span", { class: "tok" + (key ? " is-key" : "") + (matches(t) ? "" : " is-dim"), "data-id": t.id, "data-tip": "tool", tabindex: 0, style: "--c:" + FAM[t.fam].color }, list);
-          if (LOGO[t.id]) tok.innerHTML = logoSpan(t.id); else el("b", { text: t.sym }, tok);
-          el("span", { text: t.name }, tok);
+        rows[k[0]].forEach(function (x) {
+          var key = (r.key || []).indexOf(x.id) !== -1;
+          var at = { class: "tok" + (key ? " is-key" : "") + (x.tool ? (matches(x.tool) ? "" : " is-dim") : " tok-skill" + (skillMatches(x) ? "" : " is-dim")), style: "--c:" + FAM[x.fam].color };
+          if (x.tool) { at["data-id"] = x.id; at["data-tip"] = "tool"; at.tabindex = 0; }
+          var tok = el("span", at, list);
+          if (LOGO[x.logo]) tok.innerHTML = logoSpan(x.logo); else el("b", { text: x.sym }, tok);
+          el("span", { text: x.name }, tok);
           if (key) el("i", { class: "tok-key", title: "Key tool for this role", text: "★" }, tok);
+          if (x.p) el("small", { class: "tok-p", text: x.p + "%" }, tok);
         });
       });
 
@@ -883,6 +942,14 @@
           var c = D.roles.courses.filter(function (x) { return x.id === id; })[0];
           if (c) el("a", { class: "pill pill-learn", href: "https://learn.flisk.si/courses/" + c.id, target: "_blank", rel: "noopener", text: c.title + " ↗" }, courses);
         });
+      }
+      var from = D.market.published.places.filter(function (p) { return p.id === place; })[0].name;
+      var src = el("p", { class: "role-src" }, card);
+      if (!asked) src.textContent = "Our own list. Too few job ads in " + (place === "us" ? "the " : "") + from + " to count.";
+      else {
+        src.appendChild(document.createTextNode("% of " + asked.n.toLocaleString("en") + " " + asked.unit + (asked.employers ? " from " + asked.employers + " employers" : "") + " in " + (place === "us" ? "the " : "") + from + (asked.about ? ": " + asked.about : "") + ". Counted by "));
+        el("a", { href: asked.url || "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: asked.by || "us" }, src);
+        src.appendChild(document.createTextNode(", " + asked.read + "."));
       }
     });
     if (!roles.length) el("p", { class: "stage-error", text: "No roles yet." }, grid);

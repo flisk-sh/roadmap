@@ -97,7 +97,7 @@ layout: default
     <p>Each station is a level. Learn the tools on the line first; branches are worth knowing. Flisk appears on a level only where it does the job today (<span class="fl-key fl-yes">does it</span>) or part of it (<span class="fl-key fl-partial">partly</span>). Where it does not yet, it is left off. The gaps are tracked in <a href="{{ journeys.flisk_issue }}" rel="noopener">the Flisk repo</a>.</p>
     {%- when "roles" %}
     <h2>How to read a role card</h2>
-    <p>Each card is one job. The colored strip shows which kinds of tools the job leans on. <strong>Must have</strong> is what you can't do the job without, <strong>Every day</strong> is what you touch daily, <strong>Good to know</strong> is worth learning next. A <strong>★</strong> marks the role's key tools, the ones that set it apart from roles with a similar toolkit. Hover a tool to light it up on every card that uses it; click it to compare. <strong>Courses</strong> are lessons and labs on <a href="https://learn.flisk.si/" rel="noopener">Flisk Learn</a>, shown only where one teaches part of the job.</p>
+    <p>Each card is one job. The colored strip shows which kinds of tools the job leans on. The <strong>%</strong> is the share of job ads that name it, with every employer counting the same: <strong>Must have</strong> starts at 25%, <strong>Every day</strong> at 10%, and the rest is <strong>Good to know</strong>. Pick a country above the cards to see how it differs. A tool without a % is our own advice, and so is a whole card where too few ads use that job title. A <strong>★</strong> marks the role's key tools, the ones that set it apart from roles with a similar toolkit. Hover a tool to light it up on every card that uses it; click it to compare. <strong>Courses</strong> are lessons and labs on <a href="https://learn.flisk.si/" rel="noopener">Flisk Learn</a>, shown only where one teaches part of the job.</p>
     {%- when "skills" %}
     <h2>How a skill is tested</h2>
     <p>A skill is a file that teaches an AI coding agent how to do one job. We test each one with a small, cheap model (Haiku), because if a small model gets it right, a big one will too.</p>
@@ -121,11 +121,11 @@ layout: default
     <summary>The same roles as a table</summary>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Role</th><th scope="col">What they do</th><th scope="col">Must have</th><th scope="col">Every day</th><th scope="col">Good to know</th><th scope="col">Courses</th></tr></thead>
+        <thead><tr><th scope="col">Role</th><th scope="col">What they do</th><th scope="col">Named by 25% or more of US job ads</th><th scope="col">Our list: first</th><th scope="col">Then</th><th scope="col">Later</th><th scope="col">Courses</th></tr></thead>
         <tbody>
           {%- for r in roles %}
           <tr data-sub="{{ r.group }}"{% if sub and sub != r.group %} hidden{% endif %}>
-            <th scope="row">{{ r.name }}</th><td>{{ r.what }}</td><td>{{ r.core | join: ", " }}</td><td>{{ r.daily | join: ", " }}</td><td>{{ r.nice | join: ", " }}</td><td>{% for id in r.learn %}{% assign c = site.data.roles.courses | where: "id", id | first %}<a href="https://learn.flisk.si/courses/{{ c.id }}" rel="noopener">{{ c.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
+            <th scope="row">{{ r.name }}</th><td>{{ r.what }}</td><td>{% assign us = site.data.market.counted.roles[r.id].us %}{% if us.ads < site.data.market.published.least %}{% assign us = nil %}{% endif %}{% if site.data.market.published.roles[r.id].us %}{% assign us = site.data.market.published.roles[r.id].us %}{% endif %}{% for a in us.skills %}{% if a[1] >= 25 %}{% unless forloop.first %}, {% endunless %}{{ a[0] }} {{ a[1] }}%{% endif %}{% else %}Too few ads to count{% endfor %}</td><td>{{ r.core | join: ", " }}</td><td>{{ r.daily | join: ", " }}</td><td>{{ r.nice | join: ", " }}</td><td>{% for id in r.learn %}{% assign c = site.data.roles.courses | where: "id", id | first %}<a href="https://learn.flisk.si/courses/{{ c.id }}" rel="noopener">{{ c.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
           </tr>
           {%- endfor %}
         </tbody>
