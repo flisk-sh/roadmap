@@ -9,3 +9,9 @@ describe("llms.txt", () => {
     expect(text).toContain("# {{ site.title }}");
   });
 });
+
+describe("the title of the home page", () => {
+  it("names Flisk", () => {
+    expect(readFileSync(join(process.cwd(), "_config.yml"), "utf8")).toMatch(/^home_title: ".*Flisk/m);
+  });
+});
