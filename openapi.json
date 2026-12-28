@@ -340,6 +340,26 @@
                                 "additionalProperties": false
                               }
                             },
+                            "courses": {
+                              "type": "array",
+                              "description": "Courses a role can point to: https://learn.flisk.si/courses/{id}.",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "roles": {
                               "type": "array",
                               "items": {
@@ -349,6 +369,7 @@
                           },
                           "required": [
                             "groups",
+                            "courses",
                             "roles"
                           ],
                           "additionalProperties": false
@@ -552,6 +573,13 @@
           "key": {
             "type": "array",
             "description": "Ids of tools.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "learn": {
+            "type": "array",
+            "description": "Ids of courses on learn.flisk.si, the one to start with first.",
             "items": {
               "type": "string"
             }

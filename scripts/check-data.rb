@@ -93,11 +93,18 @@ end
 # Roles: every tool a role names must exist, in a known group.
 roles = load("_data/roles.yml") || {}
 group_ids = Array(roles["groups"]).map { |g| g["id"] }
+course_ids = Array(roles["courses"]).map { |c| c["id"] }
+Array(roles["courses"]).each do |c|
+  errors << "roles course #{c['id'].inspect}: id must be the lowercase id in its learn.flisk.si address" unless c["id"].to_s.match?(/\A[a-z0-9-]+\z/)
+  errors << "roles course #{c['id']}: no title" if c["title"].to_s.strip.empty?
+end
 Array(roles["roles"]).each do |r|
   errors << "roles #{r['id']}: unknown group #{r['group']}" unless group_ids.include?(r["group"])
   (Array(r["core"]) + Array(r["daily"]) + Array(r["nice"])).each do |tid|
     errors << "roles #{r['id']}: unknown tool id #{tid}" unless ids[tid]
   end
+  Array(r["learn"]).each { |cid| errors << "roles #{r['id']}: unknown course id #{cid}" unless course_ids.include?(cid) }
+  errors << "roles #{r['id']}: at most three courses" if Array(r["learn"]).size > 3
   # Key tools set the role apart in the portfolio's role fit, so each one must be in the role's own loadout.
   loadout = Array(r["core"]) + Array(r["daily"]) + Array(r["nice"])
   errors << "roles #{r['id']}: no key tools" if Array(r["key"]).empty?

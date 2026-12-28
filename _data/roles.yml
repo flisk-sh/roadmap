@@ -1,4 +1,9 @@
 # Roles: jobs in software, and the tools each one needs. Each group is a sub-tab (/roles/<group id>/).
+#
+# courses   Flisk Learn courses a role can point to: the course id in its address and a short name for the card.
+# roles
+#   learn   Optional. Course ids, the one to start with first, at most three. Only when a lesson or lab of the
+#           course teaches a line of the role's `day`. Most roles have none, and that is fine.
 groups:
   - id: build
     name: Build products
@@ -19,6 +24,30 @@ groups:
     name: Lead and steer
     blurb: People who set direction, review work and keep projects healthy.
 
+courses:
+  - id: first-code
+    title: Your first program
+  - id: node-react
+    title: Node and React app
+  - id: docker
+    title: Docker basics
+  - id: tilt
+    title: Tilt basics
+  - id: cloudflare
+    title: Cloudflare Workers
+  - id: claude-projects
+    title: Claude Projects
+  - id: models
+    title: "AI 1: talk to a model"
+  - id: knowledge
+    title: "AI 2: give it knowledge"
+  - id: harness
+    title: "AI 3: build the harness"
+  - id: reliable
+    title: "AI 4: make it reliable"
+  - id: deliver
+    title: "AI 5: deliver to a customer"
+
 roles:
   # ---------------------------------------------------------------- build
   - id: backend-engineer
@@ -33,6 +62,7 @@ roles:
     daily: [compose-watch, wiremock, github-actions, sentry, direnv, prisma]
     nice: [flisk, tilt, localstack, minio, pact]
     key: [testcontainers, flyway, sqlalchemy, prisma, wiremock]
+    learn: [docker, node-react]
 
   - id: frontend-engineer
     name: Frontend Engineer
@@ -46,6 +76,7 @@ roles:
     daily: [esbuild, turborepo, npm, vitest, github-actions, sentry, rollup]
     nice: [astro, playwright-mcp, netlify-cli, vercel-cli]
     key: [vite, nextjs, msw, vitest, esbuild]
+    learn: [node-react]
 
   - id: fullstack-engineer
     name: Full-stack Engineer
@@ -59,6 +90,7 @@ roles:
     daily: [docker-desktop, drizzle, msw, vitest, github-actions, sentry, supabase-cli]
     nice: [flisk, mailpit, ngrok, create-t3-app, vercel-cli]
     key: [nextjs, prisma, drizzle, supabase-cli]
+    learn: [node-react, docker]
 
   - id: ai-native-engineer
     name: AI-Native Software Engineer
@@ -72,6 +104,7 @@ roles:
     daily: [cursor, opencode, spec-kit, openspec, superpowers, lefthook, gitleaks]
     nice: [flisk, pi, aidlc, claude-code-action, trufflehog]
     key: [spec-kit, superpowers, lefthook, playwright-mcp, codex]
+    learn: [harness, claude-projects]
 
   - id: product-engineer
     name: Product Engineer
@@ -85,6 +118,7 @@ roles:
     daily: [cursor, prisma, vitest, github-actions, spec-kit]
     nice: [flisk, superpowers, opencode]
     key: [spec-kit, supabase-cli, nextjs, playwright-mcp]
+    learn: [node-react, harness]
 
   - id: mobile-engineer
     name: Mobile Engineer
@@ -176,6 +210,7 @@ roles:
     daily: [aws-cdk, moto, miniflare, minio, github-actions, firebase-emulators]
     nice: [architect, nitric, encore, netlify-cli, vercel-cli]
     key: [sst, aws-sam, serverless-framework, wrangler, localstack]
+    learn: [cloudflare]
 
   - id: student-junior
     name: Student / Junior Developer
@@ -189,6 +224,7 @@ roles:
     daily: [codespaces, cursor, github-copilot, vite, npm]
     nice: [uv, claude-code, create-vite, stackblitz, ollama]
     key: [replit, stackblitz, codespaces, pip]
+    learn: [first-code, node-react, docker]
 
   - id: indie-hacker
     name: Indie Hacker / Solo Founder
@@ -202,6 +238,7 @@ roles:
     daily: [claude-code, docker-compose, pnpm, sentry, ngrok, github-actions]
     nice: [flisk, convex, wrangler, mailpit, ollama]
     key: [supabase-cli, pocketbase, vercel-cli, convex]
+    learn: [node-react, cloudflare]
 
   - id: founding-engineer
     name: Founding Engineer
@@ -215,6 +252,7 @@ roles:
     daily: [claude-code, pnpm, supabase-cli, vercel-cli, doppler, tilt]
     nice: [flisk, opentofu, pulumi, grafana, localstack]
     key: [nextjs, sentry, supabase-cli, vercel-cli, doppler]
+    learn: [node-react, docker]
 
   # ---------------------------------------------------------------- run
   - id: platform-engineer
@@ -229,6 +267,7 @@ roles:
     daily: [crossplane, helm, humanitec, port, opentelemetry, dev-containers]
     nice: [flisk, tilt, kratix, coder, copier]
     key: [backstage, crossplane, argo-cd, kubernetes, humanitec]
+    learn: [tilt]
 
   - id: sre
     name: Site Reliability Engineer (SRE)
@@ -347,6 +386,7 @@ roles:
     daily: [pixi, mlx-lm, ollama, llama-cpp, langfuse, docker-compose]
     nice: [github-actions, nix, podman]
     key: [vllm, conda, mlx-lm, llama-cpp, pixi]
+    learn: [models, knowledge]
 
   - id: mlops-engineer
     name: MLOps Engineer
@@ -373,6 +413,7 @@ roles:
     daily: [openai-agents-sdk, pydantic-ai, mcp-inspector, fastmcp, temporal, docker-compose]
     nice: [flisk, mastra, e2b, promptfoo, docker-mcp-toolkit]
     key: [langgraph, claude-agent-sdk, model-context-protocol, openai-agents-sdk, pydantic-ai, mastra]
+    learn: [models, harness, reliable]
 
   - id: ai-architect
     name: AI / Agent Architect
@@ -386,6 +427,7 @@ roles:
     daily: [deep-agents, qdrant, mem0, promptfoo, ollama, vllm]
     nice: [flisk, agentcore-cli, llmfit, qdrant-mcp, context7]
     key: [langfuse, litellm, deep-agents, qdrant, mem0]
+    learn: [knowledge, reliable, deliver]
 
   - id: prompt-eval-engineer
     name: Prompt / Eval Engineer
@@ -399,6 +441,7 @@ roles:
     daily: [opik, dspy, helicone, openllmetry, ollama]
     nice: [github-actions, claude-code, mcp-inspector, docker-compose]
     key: [promptfoo, langfuse, braintrust, langsmith, arize-phoenix]
+    learn: [knowledge, reliable]
 
   - id: llm-inference-engineer
     name: LLM Inference / Local Models Engineer
@@ -412,6 +455,7 @@ roles:
     daily: [lm-studio, mlx-lm, localai, prometheus, grafana]
     nice: [jan, helm, docker-desktop, opentelemetry]
     key: [vllm, llama-cpp, ollama, docker-model-runner, lm-studio]
+    learn: [models]
 
   - id: mcp-tools-engineer
     name: MCP / Agent Tooling Engineer
@@ -425,6 +469,7 @@ roles:
     daily: [playwright-mcp, smithery, mcp-registry, composio, e2b, skills-sh]
     nice: [stagehand, flisk, uv, wrangler]
     key: [model-context-protocol, fastmcp, mcp-inspector, docker-mcp-toolkit]
+    learn: [harness, deliver]
 
   # ---------------------------------------------------------------- quality
   - id: qa-automation-engineer
@@ -518,6 +563,7 @@ roles:
     daily: [cursor, ollama, litellm, supabase-cli, mockoon, terraform, kubectl]
     nice: [flisk, qdrant, deep-agents, agentcore-cli, tailscale-funnel]
     key: [langgraph, langfuse, litellm, ngrok, mockoon]
+    learn: [reliable, deliver]
 
   - id: solutions-engineer
     name: Solutions Engineer
@@ -557,6 +603,7 @@ roles:
     daily: [wiremock, ngrok, grafana, loki, k9s, devbox]
     nice: [flisk, mailpit, codespaces, jaeger]
     key: [sentry, stern, loki, devbox]
+    learn: [docker]
 
   - id: integration-engineer
     name: Integration Engineer
@@ -597,6 +644,7 @@ roles:
     daily: [codex, openspec, aidlc, claude-code-action, turborepo]
     nice: [flisk, trufflehog, renovate]
     key: [aidlc, openspec, claude-code-action, lefthook]
+    learn: [claude-projects, harness]
 
   - id: ai-engineering-lead
     name: AI-Native Engineering Lead
@@ -610,6 +658,7 @@ roles:
     daily: [codex, cursor, lefthook, gitleaks, trufflehog, superpowers]
     nice: [flisk, aidlc, spec-kit, langfuse]
     key: [litellm, claude-code-action, superpowers, trufflehog]
+    learn: [harness, claude-projects]
 
   - id: staff-engineer
     name: Staff Engineer

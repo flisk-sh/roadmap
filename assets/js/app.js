@@ -874,6 +874,16 @@
           if (key) el("i", { class: "tok-key", title: "Key tool for this role", text: "★" }, tok);
         });
       });
+
+      if (r.learn && r.learn.length) {
+        var row = el("div", { class: "slot slot-learn" }, card);
+        el("span", { class: "slot-label", text: "Courses" }, row);
+        var courses = el("div", { class: "slot-items" }, row);
+        r.learn.forEach(function (id) {
+          var c = D.roles.courses.filter(function (x) { return x.id === id; })[0];
+          if (c) el("a", { class: "pill pill-learn", href: "https://learn.flisk.si/courses/" + c.id, target: "_blank", rel: "noopener", text: c.title + " ↗" }, courses);
+        });
+      }
     });
     if (!roles.length) el("p", { class: "stage-error", text: "No roles yet." }, grid);
   }
