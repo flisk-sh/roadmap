@@ -2189,7 +2189,7 @@
     var v = viewInfo(), name = subName();
     // The link to the other language follows the open sub-tab.
     var other = document.getElementById("lang");
-    if (other) other.href = base + (zh ? "" : "/zh") + pathFor(state.sub).slice(home.length);
+    if (other) other.pathname = base + (zh ? "" : "/zh") + pathFor(state.sub).slice(home.length);
     document.title = v.title + (name ? T(": ") + name : "") + " | Flisk DevEx Roadmap";
     var filters = v.subtabs === "families" || v.subtabs === "roles" || v.subtabs === "skills";
     document.querySelectorAll(".all-list tbody tr[data-sub]").forEach(function (tr) {
