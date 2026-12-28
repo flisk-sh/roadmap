@@ -20,6 +20,7 @@ Every sub-tab has its own URL, so a link opens exactly the view you shared. Hove
 - **No dot is placed by hand.** A tool's Compass position is 10 points per criterion it meets in [`_data/rubric.yml`](_data/rubric.yml). Its Radar ring follows the ring rules in the same file, with an `evidence` link.
 - **Flisk publishes the site and gets no favors.** It is scored by the same checklist, has no special color or size, and sits in Assess because it first shipped in October 2026.
 - **Levels link to free labs.** On Journeys, levels 2, 6 and 7 link to the matching parts of [Flisk Learn](https://learn.flisk.si/), free courses and labs. Set them with `learn` on a level in `_data/journeys.yml`.
+- **Role cards show what job ads ask for.** Backend, Frontend and AI Agent Engineer so far, by country, with the number of ads and the source ([why and how](docs/adr/0002-role-cards-show-what-job-ads-ask-for.md)). `node scripts/count-market.mjs` counts again.
 - **Role cards link to courses.** A card on Roles names up to three Flisk Learn courses, only where a lesson or lab teaches part of that job. Set them with `learn` on a role in `_data/roles.yml`.
 - **Flisk appears only where it works.** On Journeys, Flisk is on a level only where it does the job today or part of it. The levels it does not cover yet are tracked in [flisk-sh/flisk#2647](https://github.com/flisk-sh/flisk/issues/2647).
 - **The first dataset was seeded in October 2026 with AI-assisted research.** It will have mistakes; that is what pull requests are for.
@@ -59,6 +60,7 @@ Jekyll on GitHub Pages, from the [flisk-sh/comparer](https://github.com/flisk-sh
 | `_data/tools/<family>.yml` | The tools |
 | `_data/rubric.yml` | Compass criteria, Radar rings, licenses |
 | `_data/journeys.yml` | Levels, tracks and Flisk's status per level |
+| `_data/market/` | What job ads ask for: our count, and the pages we take other countries from |
 | `_data/meta.yml` | The four views and site-wide text |
 | `_plugins/view_pages.rb` | Builds one page per view and sub-tab |
 | `assets/js/app.js` | Draws the charts from `assets/data.json` |

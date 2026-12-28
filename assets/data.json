@@ -16,6 +16,7 @@ permalink: /assets/data.json
   "github": {{ site.data.github.tools | default: nil | jsonify }},
   "github_fetched": {{ site.data.github.fetched | jsonify }},
   "roles": {{ site.data.roles | default: nil | jsonify }},
+  "market": {{ site.data.market | default: nil | jsonify }},
   "skill_categories": {{ site.data.skill_categories | jsonify }},
   "skills": {{ site.data.skill_list | jsonify }},
   "skill_evals": {{ site.data.skill_evals | default: nil | jsonify }},

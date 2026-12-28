@@ -837,6 +837,72 @@
       '<p class="tt-sub">A normal day:</p><ul class="tt-day">' + (r.day || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
   }
 
+  // What job ads ask for, per place: counted by us (market.counted) or by a page we name (market.published).
+  var TIERS = [["core", "Must have", 25], ["daily", "Every day", 10], ["nice", "Good to know", 3]];
+  var place = "us";
+
+  function askedFor(r, id) {
+    var m = D.market, ours = m.counted.roles[r.id];
+    if (!ours) return null;
+    var p = m.published.places.filter(function (x) { return x.id === id; })[0];
+    if (!p.counted) return m.published.roles[r.id][id];
+    var c = ours[id];
+    return { n: c.ads, unit: "ads", employers: c.employers, read: m.counted.counted, skills: c.ads < m.published.least ? null : c.skills };
+  }
+
+  function marketPart(r, card) {
+    var m = D.market;
+    if (!m || !m.counted.roles[r.id]) return false;
+    var box = el("section", { class: "asks", "aria-label": "What job ads ask for" }, card);
+    el("h4", { text: "What job ads ask for" }, box);
+    var tabs = el("div", { class: "asks-places", role: "group", "aria-label": "Country or city" }, box);
+    m.published.places.forEach(function (p) {
+      var b = el("button", { type: "button", class: "asks-place", "aria-pressed": String(p.id === place), text: p.name }, tabs);
+      b.addEventListener("click", function () {
+        place = p.id;
+        render();
+        var again = document.querySelector('[data-asks="' + r.id + '"] .asks-place[aria-pressed="true"]');
+        if (again) again.focus({ preventScroll: true });
+      });
+    });
+    box.dataset.asks = r.id;
+    var a = askedFor(r, place);
+    if (!a.skills) {
+      el("p", { class: "asks-src", text: "Too few ads to say: we found " + a.n + ", and need " + m.published.least + "." }, box);
+    } else {
+      TIERS.forEach(function (t, i) {
+        var most = i ? TIERS[i - 1][2] : 101;
+        var names = Object.keys(a.skills).filter(function (s) { return a.skills[s] >= t[2] && a.skills[s] < most; });
+        if (!names.length) return;
+        // The long tail stays folded: the card is about what most employers want.
+        var into = box;
+        if (t[0] === "nice") {
+          into = el("details", { class: "asks-more" }, box);
+          el("summary", { text: "Good to know: " + names.length + " more, under 10%" }, into);
+        }
+        var row = el("div", { class: into === box ? "slot slot-" + t[0] : "" }, into);
+        if (into === box) el("span", { class: "slot-label", text: t[1] }, row);
+        var list = el("div", { class: "slot-items" }, row);
+        names.forEach(function (s) {
+          var ask = el("span", { class: "ask-skill", style: "--p:" + a.skills[s] + "%" }, list);
+          el("span", { text: s }, ask);
+          el("b", { text: a.skills[s] + "%" }, ask);
+        });
+      });
+      var src = el("p", { class: "asks-src" }, box);
+      src.appendChild(document.createTextNode(a.n.toLocaleString("en") + " " + a.unit + (a.employers ? " from " + a.employers + " employers" : "") + (a.about ? ", " + a.about : "") + ". "));
+      if (a.url) el("a", { href: a.url, target: "_blank", rel: "noopener", text: "Counted by " + a.by }, src);
+      else el("a", { href: "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: "Counted by us" }, src);
+      src.appendChild(document.createTextNode((a.url ? ", read on " : " on ") + a.read + "."));
+    }
+    m.published.thin.forEach(function (t) {
+      var n = m.counted.roles[r.id][t.id].ads;
+      if (t.in === place) el("p", { class: "asks-src", text: t.name + " alone: too few ads to say (we found " + n + ")." }, box);
+    });
+    el("h4", { text: "Tools we suggest for the work" }, card);
+    return true;
+  }
+
   function renderRoles() {
     var roles = ((D.roles && D.roles.roles) || []).filter(function (r) { return !state.sub || r.group === state.sub; });
     var grid = el("div", { class: "roles" }, stage);
@@ -858,7 +924,8 @@
         el("span", { style: "--c:" + f.color + ";flex:" + weight[f.id], "data-tip": "text", "data-text": f.name + ": " + Math.round((weight[f.id] / total) * 100) + "% of this job's tools" }, strip);
       });
 
-      [["core", "Must have"], ["daily", "Every day"], ["nice", "Good to know"]].forEach(function (k) {
+      var counted = marketPart(r, card);
+      [["core", counted ? "Start with" : "Must have"], ["daily", counted ? "Then" : "Every day"], ["nice", counted ? "Later" : "Good to know"]].forEach(function (k) {
         var ids = r[k[0]] || [];
         if (!ids.length) return;
         var row = el("div", { class: "slot slot-" + k[0] }, card);

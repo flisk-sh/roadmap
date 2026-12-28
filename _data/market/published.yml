@@ -1,0 +1,44 @@
+# What job ads ask for, counted by other people: for the countries where our own count (counted.json) has too few ads.
+# Each entry names its page and the day that page was read. Percentages are copied as published, never worked out here.
+# Left out: "AI" and "machine learning" on ai-agent-engineer, because they are the name of the job, not a skill.
+#
+# places   The buttons on a role card, in order. `counted: true` reads counted.json, the others read `roles` below.
+# roles    unit   What the percentages are a share of: ads or employers.
+#          about  Optional. Said on the card when the page counts a wider kind of job than the role.
+places:
+  - id: us
+    name: United States
+    counted: true
+  - id: san-francisco
+    name: San Francisco
+    counted: true
+  - id: china
+    name: China
+  - id: india
+    name: India
+  - id: germany
+    name: Germany
+# Cities that are counted, and named on the card, but have too few ads for percentages.
+thin:
+  - id: beijing
+    name: Beijing
+    in: china
+  - id: bangalore
+    name: Bangalore
+    in: india
+# Fewer ads than this get no percentages.
+least: 50
+
+roles:
+  backend-engineer:
+    china: { by: freehire, url: "https://freehire.me/roles/backend/china", read: "2026-12-25", n: 1834, unit: ads, skills: { Java: 39, Python: 36, "C++": 31, AI: 19, Redis: 19, PHP: 12, Go: 10, MySQL: 9 } }
+    india: { by: "Kevin Hall", url: "https://dev.to/kevinhall/backend-skills-employers-ask-for-aws-and-kubernetes-beat-go-and-rust-4gk9", read: "2026-12-26", n: 266, unit: employers, skills: { AWS: 53, Python: 49, Java: 48, Microservices: 42, Docker: 39, Kubernetes: 36, PostgreSQL: 35, Azure: 30, "Google Cloud": 30, Kafka: 28, "Node.js": 25, "Spring Boot": 23, MySQL: 23, MongoDB: 20, TypeScript: 19, Redis: 19, "AI agents": 18, LLMs: 18, FastAPI: 14, "C# / .NET": 14, Go: 13, Terraform: 11, "Claude Code": 9, "GitHub Copilot": 6, Kotlin: 5, Rust: 3 } }
+    germany: { by: "Kevin Hall", url: "https://dev.to/kevinhall/backend-skills-employers-ask-for-aws-and-kubernetes-beat-go-and-rust-4gk9", read: "2026-12-26", n: 229, unit: employers, skills: { Java: 38, Python: 36, AWS: 33, Docker: 32, Kubernetes: 32, Microservices: 27, PostgreSQL: 27, TypeScript: 24, "Spring Boot": 22, Azure: 17, Kafka: 17, "C# / .NET": 14, LLMs: 14, "Node.js": 13, "AI agents": 12, Kotlin: 11, PHP: 11, "Claude Code": 10, "Google Cloud": 10, Terraform: 10, FastAPI: 8, Rust: 6, Go: 5, "GitHub Copilot": 3 } }
+  frontend-engineer:
+    china: { by: freehire, url: "https://freehire.me/roles/frontend/china", read: "2026-12-28", n: 323, unit: ads, skills: { CSS: 57, React: 39, Vue: 35, HTML: 34, JavaScript: 33, TypeScript: 29, AI: 18, "Node.js": 15 } }
+    india: { by: freehire, url: "https://freehire.me/roles/frontend/india", read: "2026-11-15", n: 1460, unit: ads, skills: { JavaScript: 65, CSS: 64, React: 63, HTML: 59, APIs: 58, TypeScript: 46, REST: 43, Git: 39 } }
+    germany: { by: freehire, url: "https://freehire.me/roles/frontend/germany", read: "2026-10-07", n: 397, unit: ads, skills: { TypeScript: 57, CSS: 47, React: 45, JavaScript: 42, HTML: 41, APIs: 31, Angular: 27, Vue: 24 } }
+  ai-agent-engineer:
+    china: { by: freehire, url: "https://freehire.me/roles/ml-ai/china", read: "2026-12-28", n: 2556, unit: ads, about: "all machine learning and AI jobs", skills: { Python: 25, PyTorch: 20, "C++": 19, LLMs: 18, TensorFlow: 11, NLP: 10, RAG: 8 } }
+    india: { by: freehire, url: "https://freehire.me/roles/ml-ai/india", read: "2026-11-24", n: 2950, unit: ads, about: "all machine learning and AI jobs", skills: { Python: 75, "Cloud (any)": 56, LLMs: 55, PyTorch: 45, "Generative AI": 45, AWS: 40 } }
+    germany: { by: freehire, url: "https://freehire.me/roles/ml-ai/germany", read: "2026-11-12", n: 253, unit: ads, about: "all machine learning and AI jobs", skills: { Python: 74, PyTorch: 40, "Cloud (any)": 37, "Deep learning": 32, LLMs: 26, MLOps: 25 } }

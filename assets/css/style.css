@@ -848,6 +848,21 @@ body.cmp-open { overflow: hidden; }
 .tok-key { font-style: normal; font-size: 0.6rem; color: var(--c); margin-left: -0.1rem; }
 .tok.is-hot .tok-key { color: #0b0b10; }
 
+/* What job ads ask for, on a role card */
+.role h4 { margin: 0.2rem 0 0; font-size: 0.8rem; font-weight: 600; }
+.asks { display: flex; flex-direction: column; gap: 0.45rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.asks-places { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.asks-place { font: inherit; font-size: 0.72rem; min-height: 1.75rem; padding: 0.15rem 0.55rem; color: var(--muted); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-pill); cursor: pointer; }
+.asks-place:hover { color: var(--text); border-color: var(--accent); }
+.asks-place[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.asks-place:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* The fill behind a skill is its share of the ads. */
+.ask-skill { display: inline-flex; gap: 0.35rem; padding: 0.12rem 0.45rem; border: 1px solid var(--line-strong); border-radius: 7px; font-size: 0.75rem; background: linear-gradient(90deg, var(--accent-tint) var(--p), transparent var(--p)); }
+.ask-skill b { font-family: var(--font-mono); font-weight: 500; font-size: 0.68rem; color: var(--muted); align-self: center; }
+.asks-more summary { font-size: 0.75rem; color: var(--muted); cursor: pointer; }
+.asks-more .slot-items { margin-top: 0.35rem; }
+.asks-src { margin: 0; font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
+
 /* Skills: the swarm */
 .stage svg.swarm { max-height: none; }
 .lane { fill: transparent; }
