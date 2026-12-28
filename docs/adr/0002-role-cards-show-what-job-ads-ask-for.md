@@ -1,5 +1,7 @@
 # Role cards show what job ads ask for
 
+**2026-12-28:** the first card design is taken back by the owner. The cards look as before, and the counts stay in `data.json` until a design that extends the old card is approved.
+
 Status: proposed, December 28, 2026.
 
 ## What we saw
