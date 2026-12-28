@@ -164,12 +164,14 @@
     if (!host || host === "github.com") return base;
     return '<span class="ti-w">' + base + '<img class="ti-i" src="https://' + esc(host) + '/favicon.ico" alt="" width="14" height="14" loading="lazy" onerror="this.remove()"></span>';
   }
+  // Somebody went on to a tool or a skill they found here: the one moment that says the map did its job ("finished" in docs/gel.json). No name goes along.
+  var OPEN_TOOL = ' data-flisk-event="open_tool"';
   function links(pairs) {
     return (
       '<p class="tt-links">' +
       pairs
         .filter(function (p) { return safeUrl(p[1]); })
-        .map(function (p) { return '<a href="' + esc(p[1]) + '" target="_blank" rel="noopener">' + linkIcon(p[0], p[1]) + p[0] + " ↗</a>"; })
+        .map(function (p) { return '<a href="' + esc(p[1]) + '" target="_blank" rel="noopener"' + (/^(Site|GitHub|SKILL\.md|Repo)$/.test(p[0]) ? OPEN_TOOL : "") + '>' + linkIcon(p[0], p[1]) + p[0] + " ↗</a>"; })
         .join("") +
       "</p>"
     );
@@ -1944,8 +1946,8 @@
     row("Caveat", tools.map(function (t) { return cell(t.note ? esc(t.note) : '<span class="muted">None noted</span>'); }), false);
     row("Links", tools.map(function (t) {
       var out = [];
-      if (safeUrl(t.url)) out.push('<a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + linkIcon("Site", t.url) + 'Site ↗</a>');
-      if (/^[\w.-]+\/[\w.-]+$/.test(t.repo || "")) out.push('<a href="https://github.com/' + esc(t.repo) + '" target="_blank" rel="noopener">' + GHI + 'GitHub ↗</a>');
+      if (safeUrl(t.url)) out.push('<a href="' + esc(t.url) + '" target="_blank" rel="noopener"' + OPEN_TOOL + '>' + linkIcon("Site", t.url) + 'Site ↗</a>');
+      if (/^[\w.-]+\/[\w.-]+$/.test(t.repo || "")) out.push('<a href="https://github.com/' + esc(t.repo) + '" target="_blank" rel="noopener"' + OPEN_TOOL + '>' + GHI + 'GitHub ↗</a>');
       if (safeUrl(t.evidence)) out.push('<a href="' + esc(t.evidence) + '" target="_blank" rel="noopener">' + linkIcon("Evidence", t.evidence) + 'Evidence ↗</a>');
       return cell(out.join(" "));
     }), false);
