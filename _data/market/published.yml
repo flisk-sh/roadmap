@@ -1,33 +1,39 @@
 # What job ads ask for, counted by other people: for the countries where our own count (counted.json) has too few ads.
 # Each entry names its page and the day that page was read. Percentages are copied as published, never worked out here.
-# Left out: "AI" and "machine learning" on ai-agent-engineer, because they are the name of the job, not a skill.
+# Left out: "AI" and "machine learning" on ai-agent-engineer and "DevOps" on devops-engineer: they name the job, not a skill.
+# Also left out: pages that mix in other jobs (QA in the United States has building inspectors, DevOps in Germany has office IT).
 #
-# places   The buttons on a role card, in order. `counted: true` reads counted.json, the others read `roles` below.
+# places   The buttons on a role card, in order. A place without an entry in `roles` below uses our own count, and has no
+#          button on cards where that count is too small.
 # roles    unit   What the percentages are a share of: ads or employers.
 #          about  Optional. Said on the card when the page counts a wider kind of job than the role.
 places:
   - id: us
     name: United States
-    counted: true
   - id: san-francisco
     name: San Francisco
-    counted: true
   - id: china
     name: China
-  - id: india
-    name: India
-  - id: germany
-    name: Germany
-# Cities that are counted, and named on the card, but have too few ads for percentages.
-thin:
   - id: beijing
     name: Beijing
-    in: china
+  - id: india
+    name: India
   - id: bangalore
     name: Bangalore
-    in: india
+  - id: germany
+    name: Germany
 # Fewer ads than this get no percentages.
 least: 50
+# Specialties that few titles name. The card says which ads were counted; scripts/count-market.mjs (`names`) picks them.
+about:
+  java-engineer: "software ads that name Java"
+  python-engineer: "software ads that name Python"
+  dotnet-engineer: "software ads that name C# or .NET"
+  ruby-engineer: "software ads that name Ruby"
+  php-engineer: "software ads that name PHP"
+  serverless-engineer: "software ads that name serverless"
+  kubernetes-engineer: "SRE, DevOps, platform and cloud ads that name Kubernetes"
+  observability-engineer: "SRE, DevOps, platform and cloud ads that name observability"
 
 roles:
   backend-engineer:
@@ -42,3 +48,9 @@ roles:
     china: { by: freehire, url: "https://freehire.me/roles/ml-ai/china", read: "2026-12-28", n: 2556, unit: ads, about: "all machine learning and AI jobs", skills: { Python: 25, PyTorch: 20, "C++": 19, LLMs: 18, TensorFlow: 11, NLP: 10, RAG: 8 } }
     india: { by: freehire, url: "https://freehire.me/roles/ml-ai/india", read: "2026-11-24", n: 2950, unit: ads, about: "all machine learning and AI jobs", skills: { Python: 75, "Cloud (any)": 56, LLMs: 55, PyTorch: 45, "Generative AI": 45, AWS: 40 } }
     germany: { by: freehire, url: "https://freehire.me/roles/ml-ai/germany", read: "2026-11-12", n: 253, unit: ads, about: "all machine learning and AI jobs", skills: { Python: 74, PyTorch: 40, "Cloud (any)": 37, "Deep learning": 32, LLMs: 26, MLOps: 25 } }
+  devops-engineer:
+    us: { by: freehire, url: "https://freehire.me/roles/devops/united-states", read: "2026-12-21", n: 15982, unit: ads, skills: { "Cloud (any)": 62, Automation: 52, "CI/CD": 44, Python: 42, AWS: 40, Linux: 35, AI: 35 } }
+    china: { by: freehire, url: "https://freehire.me/roles/devops/china", read: "2026-10-17", n: 229, unit: ads, skills: { Python: 34, "Cloud (any)": 28, Linux: 28, Kubernetes: 25, Networking: 23, AWS: 21, "CI/CD": 21 } }
+    india: { by: freehire, url: "https://freehire.me/roles/devops/india", read: "2026-11-09", n: 5695, unit: ads, skills: { "Cloud (any)": 74, Automation: 61, "CI/CD": 60, AWS: 49, Kubernetes: 48, Python: 47, Terraform: 47 } }
+  qa-automation-engineer:
+    india: { by: freehire, url: "https://freehire.me/roles/qa/india", read: "2026-11-19", n: 6420, unit: ads, about: "all software testing jobs", skills: { Automation: 70, APIs: 51, "Test automation": 46, "CI/CD": 42, Agile: 39, Selenium: 37, "API testing": 32, Python: 32 } }

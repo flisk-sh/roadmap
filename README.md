@@ -8,7 +8,7 @@
 | **[Compass](https://roadmap.flisk.si/compass/)** | Easy to use (left → right) against whether it is made for small, simple setups or big, real systems (bottom → top) | One per family |
 | **[Lab](https://roadmap.flisk.si/lab/)** | Every tool as an element in a periodic table | One per family |
 | **[Journeys](https://roadmap.flisk.si/journeys/)** | Eight levels from Package Wrangler to Platform Architect, as a metro line | Backend, AI & agents, Platform, AI-native SDLC |
-| **[Roles](https://roadmap.flisk.si/roles/)** | 44 jobs (SRE, Platform, Forward Deployed, Benchmark Engineer…) and the tools each one needs: must have, every day, good to know | One per group of jobs |
+| **[Roles](https://roadmap.flisk.si/roles/)** | 44 jobs (SRE, Platform, Forward Deployed, Benchmark Engineer…) what job ads ask for by country, and the tools we suggest | One per group of jobs |
 | **[Skills](https://roadmap.flisk.si/skills/)** | 400 free AI agent skills from GitHub, each tested by Haiku: does it get picked for the right request, and is it followed right | One per kind of skill |
 | **[Portfolio](https://roadmap.flisk.si/portfolio/)** | Rate the tools you know 0–3: get your best-fit role, your skill shape and a page to share (a link, a download, or pages.flisk.si) | One per family |
 | **[Ask](https://roadmap.flisk.si/ask/)** | Type `yarn vs npm vs bun` and get a side-by-side answer from the data, no AI call. Hand it to your own AI for an opinion | None |
@@ -20,7 +20,7 @@ Every sub-tab has its own URL, so a link opens exactly the view you shared. Hove
 - **No dot is placed by hand.** A tool's Compass position is 10 points per criterion it meets in [`_data/rubric.yml`](_data/rubric.yml). Its Radar ring follows the ring rules in the same file, with an `evidence` link.
 - **Flisk publishes the site and gets no favors.** It is scored by the same checklist, has no special color or size, and sits in Assess because it first shipped in October 2026.
 - **Levels link to free labs.** On Journeys, levels 2, 6 and 7 link to the matching parts of [Flisk Learn](https://learn.flisk.si/), free courses and labs. Set them with `learn` on a level in `_data/journeys.yml`.
-- **Role cards show what job ads ask for.** Backend, Frontend and AI Agent Engineer so far, by country, with the number of ads and the source ([why and how](docs/adr/0002-role-cards-show-what-job-ads-ask-for.md)). `node scripts/count-market.mjs` counts again.
+- **Role cards show what job ads ask for.** By country, for every role with at least 50 ads, with the number of ads and the source ([why and how](docs/adr/0002-role-cards-show-what-job-ads-ask-for.md)). `node scripts/count-market.mjs` counts again.
 - **Role cards link to courses.** A card on Roles names up to three Flisk Learn courses, only where a lesson or lab teaches part of that job. Set them with `learn` on a role in `_data/roles.yml`.
 - **Flisk appears only where it works.** On Journeys, Flisk is on a level only where it does the job today or part of it. The levels it does not cover yet are tracked in [flisk-sh/flisk#2647](https://github.com/flisk-sh/flisk/issues/2647).
 - **The first dataset was seeded in October 2026 with AI-assisted research.** It will have mistakes; that is what pull requests are for.
