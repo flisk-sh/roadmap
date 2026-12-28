@@ -121,11 +121,11 @@ layout: default
     <summary>The same roles as a table</summary>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Role</th><th scope="col">What they do</th><th scope="col">Must have</th><th scope="col">Every day</th><th scope="col">Good to know</th><th scope="col">Courses</th></tr></thead>
+        <thead><tr><th scope="col">Role</th><th scope="col">What they do</th><th scope="col">Named by 25% or more of US job ads</th><th scope="col">Our list: first</th><th scope="col">Then</th><th scope="col">Later</th><th scope="col">Courses</th></tr></thead>
         <tbody>
           {%- for r in roles %}
           <tr data-sub="{{ r.group }}"{% if sub and sub != r.group %} hidden{% endif %}>
-            <th scope="row">{{ r.name }}</th><td>{{ r.what }}</td><td>{{ r.core | join: ", " }}</td><td>{{ r.daily | join: ", " }}</td><td>{{ r.nice | join: ", " }}</td><td>{% for id in r.learn %}{% assign c = site.data.roles.courses | where: "id", id | first %}<a href="https://learn.flisk.si/courses/{{ c.id }}" rel="noopener">{{ c.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
+            <th scope="row">{{ r.name }}</th><td>{{ r.what }}</td><td>{% assign us = site.data.market.counted.roles[r.id].us %}{% if us.ads < site.data.market.published.least %}{% assign us = nil %}{% endif %}{% if site.data.market.published.roles[r.id].us %}{% assign us = site.data.market.published.roles[r.id].us %}{% endif %}{% for a in us.skills %}{% if a[1] >= 25 %}{% unless forloop.first %}, {% endunless %}{{ a[0] }} {{ a[1] }}%{% endif %}{% else %}Too few ads to count{% endfor %}</td><td>{{ r.core | join: ", " }}</td><td>{{ r.daily | join: ", " }}</td><td>{{ r.nice | join: ", " }}</td><td>{% for id in r.learn %}{% assign c = site.data.roles.courses | where: "id", id | first %}<a href="https://learn.flisk.si/courses/{{ c.id }}" rel="noopener">{{ c.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
           </tr>
           {%- endfor %}
         </tbody>
