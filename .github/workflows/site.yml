@@ -30,6 +30,8 @@ jobs:
         run: node --test scripts/scan.test.mjs
       - name: Test the role fit
         run: node --test scripts/rolefit.test.mjs
+      - name: Test the count of job ads
+        run: node --test scripts/count-market.test.mjs
       - name: Check the data
         run: ruby scripts/check-data.rb
       - name: Test the live signals collector

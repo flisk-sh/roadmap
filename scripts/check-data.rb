@@ -4,6 +4,7 @@
 # Checks the data in _data/ before the site is built. Needs Ruby 2.6 or newer and nothing else.
 #   ruby scripts/check-data.rb          structure, ids, symbols, criteria, journey references
 #   ruby scripts/check-data.rb --stats  also print counts per family and ring
+require "json"
 require "yaml"
 
 ROOT = File.expand_path("..", __dir__)
@@ -110,6 +111,25 @@ Array(roles["roles"]).each do |r|
   errors << "roles #{r['id']}: no key tools" if Array(r["key"]).empty?
   Array(r["key"]).each do |tid|
     errors << "roles #{r['id']}: key tool #{tid} is not in its core, daily or nice list" unless loadout.include?(tid)
+  end
+end
+
+# What job ads ask for: every counted role has every place, and a published number names its page and its day.
+market = load("_data/market/published.yml")
+counted = JSON.parse(File.read(File.join(ROOT, "_data/market/counted.json")))
+role_ids = Array(roles["roles"]).map { |r| r["id"] }
+errors << "market: the counted and the published roles differ" unless counted["roles"].keys.sort == market["roles"].keys.sort
+counted["roles"].each do |rid, places|
+  errors << "market: unknown role #{rid}" unless role_ids.include?(rid)
+  (market["places"].select { |p| p["counted"] } + market["thin"]).each { |p| errors << "market #{rid}: #{p['id']} is not counted" unless places[p["id"]] }
+  market["places"].reject { |p| p["counted"] }.each do |p|
+    e = (market["roles"][rid] || {})[p["id"]] || {}
+    at = "market #{rid}/#{p['id']}"
+    errors << "#{at}: url must start with https:// and hold no quotes, < > or spaces" unless e["url"].to_s.match?(%r{\Ahttps://[^"'<>\s]+\z})
+    errors << "#{at}: read must be a day like \"2026-12-28\"" unless e["read"].to_s.match?(/\A\d{4}-\d\d-\d\d\z/)
+    errors << "#{at}: unit must be ads or employers" unless %w[ads employers].include?(e["unit"])
+    errors << "#{at}: n must be at least #{market['least']}" unless e["n"].to_i >= market["least"]
+    errors << "#{at}: every skill needs a whole percentage from 1 to 100" unless e["skills"].is_a?(Hash) && e["skills"].values.all? { |v| v.is_a?(Integer) && v.between?(1, 100) }
   end
 end
 

@@ -379,6 +379,176 @@
                         }
                       ]
                     },
+                    "market": {
+                      "type": "object",
+                      "properties": {
+                        "counted": {
+                          "type": "object",
+                          "properties": {
+                            "counted": {
+                              "type": "string"
+                            },
+                            "ads": {
+                              "type": "integer"
+                            },
+                            "employers": {
+                              "type": "integer"
+                            },
+                            "roles": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "ads": {
+                                      "type": "integer"
+                                    },
+                                    "employers": {
+                                      "type": "integer"
+                                    },
+                                    "skills": {
+                                      "type": "object",
+                                      "description": "Skill to percent.",
+                                      "additionalProperties": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ads",
+                                    "employers",
+                                    "skills"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "counted",
+                            "ads",
+                            "employers",
+                            "roles"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "published": {
+                          "type": "object",
+                          "properties": {
+                            "places": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "counted": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "thin": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "in": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "in"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "least": {
+                              "type": "integer"
+                            },
+                            "roles": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "by": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "read": {
+                                      "type": "string"
+                                    },
+                                    "n": {
+                                      "type": "integer"
+                                    },
+                                    "unit": {
+                                      "enum": [
+                                        "ads",
+                                        "employers"
+                                      ]
+                                    },
+                                    "about": {
+                                      "type": "string"
+                                    },
+                                    "skills": {
+                                      "type": "object",
+                                      "description": "Skill to percent.",
+                                      "additionalProperties": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "by",
+                                    "url",
+                                    "read",
+                                    "n",
+                                    "unit",
+                                    "skills"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "places",
+                            "thin",
+                            "least",
+                            "roles"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "counted",
+                        "published"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What job ads ask for, per role and place. `counted` is our own count, `published` holds other people's, each with its page."
+                    },
                     "skill_categories": {
                       "type": "array",
                       "items": {
@@ -434,6 +604,7 @@
                     "github",
                     "github_fetched",
                     "roles",
+                    "market",
                     "skill_categories",
                     "skills",
                     "skill_evals",
