@@ -2,7 +2,9 @@
 layout: default
 title: Badges
 permalink: /badges/
+translated: true
 ---
+{%- include lang.html -%}
 {%- comment -%}
 One card per Adopt, Trial or Assess tool (the SVGs come from _plugins/badges.rb). The cards are rendered as one
 flat A-Z list, so the page works without JavaScript; the script below adds search, ring and family filters and
@@ -10,8 +12,8 @@ grouping, and keeps them in the address bar (?q=&ring=&fam=&group=) so a filtere
 {%- endcomment -%}
 {%- assign award_rings = "adopt,trial,assess" | split: "," -%}
 {%- assign cards = "" | split: "" -%}
-{%- for fam in site.data.families -%}
-  {%- for t in site.data.tools[fam.id] -%}
+{%- for fam in data.families -%}
+  {%- for t in data.tools[fam.id] -%}
     {%- if award_rings contains t.ring -%}{%- assign cards = cards | push: t -%}{%- endif -%}
   {%- endfor -%}
 {%- endfor -%}
@@ -21,37 +23,39 @@ grouping, and keeps them in the address bar (?q=&ring=&fam=&group=) so a filtere
 </div>
 
 <section class="prose badges-intro">
+  {%- if page.lang == "zh" %}{% include zh/badges.html %}{% else %}
   <h1>Badges</h1>
-  <p>Every tool in Adopt, Trial or Assess on the <a href="{{ '/radar/' | relative_url }}">Adoption Radar</a> gets a badge. Nobody buys one and nobody hands one out: the ring comes from the <a href="{{ '/about/' | relative_url }}">public rubric</a>, and each tool links its evidence.</p>
+  <p>Every tool in Adopt, Trial or Assess on the <a href="{{ '/radar/' | prepend: home | relative_url }}">Adoption Radar</a> gets a badge. Nobody buys one and nobody hands one out: the ring comes from the <a href="{{ '/about/' | prepend: home | relative_url }}">public rubric</a>, and each tool links its evidence.</p>
   <p>Made one of these tools? Find it below and copy its badge into your README. It is a live image: if the data moves your tool, the badge changes on the next build. Hold is not an award, so Hold tools get no badge.</p>
+  {%- endif %}
 </section>
 
 <div class="badge-tools js-only" id="badge-tools" hidden>
   <div class="badge-search">
-    <input id="bq" type="search" placeholder="Find a tool, category or family…" aria-label="Find a tool" autocomplete="off" spellcheck="false">
-    <label class="badge-group">Group by
+    <input id="bq" type="search" placeholder="{{ "Find a tool, category or family…" | t }}" aria-label="{{ "Find a tool" | t }}" autocomplete="off" spellcheck="false">
+    <label class="badge-group">{{ "Group by" | t }}
       <select id="bgroup">
-        <option value="ring">Ring</option>
-        <option value="fam">Family</option>
-        <option value="cat">Category</option>
-        <option value="none">Nothing (A–Z)</option>
+        <option value="ring">{{ "Ring" | t }}</option>
+        <option value="fam">{{ "Family" | t }}</option>
+        <option value="cat">{{ "Category" | t }}</option>
+        <option value="none">{{ "Nothing (A–Z)" | t }}</option>
       </select>
     </label>
   </div>
-  <div class="badge-filter" role="group" aria-label="Ring">
-    <span class="badge-filter-label">Ring</span>
-    <button type="button" class="subtab" data-ring="" aria-pressed="true"><span class="sw sw-all" aria-hidden="true"></span>All <small>{{ cards | size }}</small></button>
+  <div class="badge-filter" role="group" aria-label="{{ "Ring" | t }}">
+    <span class="badge-filter-label">{{ "Ring" | t }}</span>
+    <button type="button" class="subtab" data-ring="" aria-pressed="true"><span class="sw sw-all" aria-hidden="true"></span>{{ "All" | t }} <small>{{ cards | size }}</small></button>
     {%- for ring_id in award_rings -%}
-    {%- assign ring = site.data.rubric.rings | where: "id", ring_id | first -%}
+    {%- assign ring = data.rubric.rings | where: "id", ring_id | first -%}
     {%- assign n = cards | where: "ring", ring_id | size %}
     <button type="button" class="subtab" data-ring="{{ ring_id }}" aria-pressed="false" title="{{ ring.help | escape }}" style="--c: var(--{{ ring_id }})"><span class="sw" aria-hidden="true"></span>{{ ring.label }} <small>{{ n }}</small></button>
     {%- endfor %}
   </div>
-  <div class="badge-filter" role="group" aria-label="Family">
-    <span class="badge-filter-label">Family</span>
-    <button type="button" class="subtab" data-fam="" aria-pressed="true"><span class="sw sw-all" aria-hidden="true"></span>All</button>
-    {%- for fam in site.data.families -%}
-    {%- assign n = 0 -%}{%- for t in site.data.tools[fam.id] -%}{%- if award_rings contains t.ring -%}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor %}
+  <div class="badge-filter" role="group" aria-label="{{ "Family" | t }}">
+    <span class="badge-filter-label">{{ "Family" | t }}</span>
+    <button type="button" class="subtab" data-fam="" aria-pressed="true"><span class="sw sw-all" aria-hidden="true"></span>{{ "All" | t }}</button>
+    {%- for fam in data.families -%}
+    {%- assign n = 0 -%}{%- for t in data.tools[fam.id] -%}{%- if award_rings contains t.ring -%}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor %}
     <button type="button" class="subtab" data-fam="{{ fam.id }}" aria-pressed="false" style="--c: {{ fam.color }}"><span class="sw" aria-hidden="true"></span>{{ fam.name }} <small>{{ n }}</small></button>
     {%- endfor %}
   </div>
@@ -61,26 +65,28 @@ grouping, and keeps them in the address bar (?q=&ring=&fam=&group=) so a filtere
 <div id="badge-groups">
   <ul class="badge-grid" id="badge-all">
     {%- for t in cards -%}
-    {%- assign ring = site.data.rubric.rings | where: "id", t.ring | first -%}
-    <li class="badge-card" id="{{ t.id }}" data-name="{{ t.name | escape }}" data-ring="{{ t.ring }}" data-cat="{{ t.cat | escape }}" data-search="{{ t.name | append: ' ' | append: t.id | append: ' ' | append: t.cat | append: ' ' | append: t.tagline | downcase | escape }}">
-      <img src="{{ '/badges/' | append: t.id | append: '.svg' | relative_url }}" alt="{{ t.name }}: {{ ring.label }} on the DevEx Roadmap" width="120" height="138" loading="lazy">
+    {%- assign ring = data.rubric.rings | where: "id", t.ring | first -%}
+    {%- assign english = "" -%}{%- if t.en -%}{%- assign english = t.en | prepend: " " -%}{%- endif -%}
+    <li class="badge-card" id="{{ t.id }}" data-name="{{ t.name | escape }}" data-ring="{{ t.ring }}" data-cat="{{ t.cat | escape }}" data-search="{{ t.name | append: ' ' | append: t.id | append: ' ' | append: t.cat | append: ' ' | append: t.tagline | append: english | downcase | escape }}">
+      <img src="{{ '/badges/' | append: t.id | append: '.svg' | relative_url }}" alt="{{ "[name]: [ring] on the DevEx Roadmap" | t | replace: "[name]", t.name | replace: "[ring]", ring.label }}" width="120" height="138" loading="lazy">
       <strong>{{ t.name }}</strong>
       <span class="badge-tag">{{ t.tagline }}</span>
-      <button type="button" class="badge-copy" data-id="{{ t.id }}" data-name="{{ t.name | escape }}" data-ring="{{ ring.label }}">Copy embed</button>
+      <button type="button" class="badge-copy" data-id="{{ t.id }}" data-name="{{ t.name | escape }}" data-ring="{{ ring.label }}">{{ "Copy embed" | t }}</button>
     </li>
     {%- endfor %}
   </ul>
 </div>
-<p class="badge-empty" id="bempty" hidden>No badge matches. Tools in Hold have none; <a href="{{ '/radar/' | relative_url }}">find them on the Radar</a>.</p>
+<p class="badge-empty" id="bempty" hidden>{{ "No badge matches. Tools in Hold have none;" | t }} <a href="{{ '/radar/' | prepend: home | relative_url }}">{{ "find them on the Radar" | t }}</a>{{ "." | t }}</p>
 
 <script>
   (function () {
     var base = {{ site.url | jsonify }};
-    var RINGS = {{ site.data.rubric.rings | jsonify }};
-    var FAMS = {{ site.data.families | jsonify }};
+    var RINGS = {{ data.rubric.rings | jsonify }};
+    var FAMS = {{ data.families | jsonify }};
+    var ALT = {{ "[name]: [ring] on the DevEx Roadmap" | t | jsonify }};
     var FAM_OF = {};
-    {%- for fam in site.data.families %}
-    {{ site.data.tools[fam.id] | map: "id" | jsonify }}.forEach(function (id) { FAM_OF[id] = {{ fam.id | jsonify }}; });
+    {%- for fam in data.families %}
+    {{ data.tools[fam.id] | map: "id" | jsonify }}.forEach(function (id) { FAM_OF[id] = {{ fam.id | jsonify }}; });
     {%- endfor %}
 
     function esc(s) {
@@ -92,11 +98,11 @@ grouping, and keeps them in the address bar (?q=&ring=&fam=&group=) so a filtere
       var b = e.target.closest(".badge-copy");
       if (!b) return;
       var id = b.getAttribute("data-id");
-      var alt = b.getAttribute("data-name") + ": " + b.getAttribute("data-ring") + " on the DevEx Roadmap";
+      var alt = ALT.replace("[name]", b.getAttribute("data-name")).replace("[ring]", b.getAttribute("data-ring"));
       var html = '<a href="' + base + '/badges/#' + id + '"><img src="' + base + '/badges/' + id + '.svg" alt="' + esc(alt) + '" width="160" height="184"></a>';
       var done = function (ok) {
-        b.textContent = ok ? "Copied" : "Copy failed";
-        setTimeout(function () { b.textContent = "Copy embed"; }, 1600);
+        b.textContent = ok ? {{ "Copied" | t | jsonify }} : {{ "Copy failed" | t | jsonify }};
+        setTimeout(function () { b.textContent = {{ "Copy embed" | t | jsonify }}; }, 1600);
       };
       if (navigator.clipboard) navigator.clipboard.writeText(html).then(function () { done(true); }, function () { done(false); });
       else done(false);
@@ -178,7 +184,7 @@ grouping, and keeps them in the address bar (?q=&ring=&fam=&group=) so a filtere
         sec.appendChild(ul);
         groupsEl.appendChild(sec);
       });
-      countEl.innerHTML = "<strong>" + shown.length + "</strong> of " + cards.length + " badges";
+      countEl.innerHTML = {{ "<strong>[n]</strong> of [all] badges" | t | jsonify }}.replace("[n]", shown.length).replace("[all]", cards.length);
       empty.hidden = shown.length > 0;
       [].forEach.call(tools.querySelectorAll("[data-ring]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ring") === state.ring)); });
       [].forEach.call(tools.querySelectorAll("[data-fam]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-fam") === state.fam)); });

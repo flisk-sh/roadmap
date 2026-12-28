@@ -2,25 +2,25 @@
 layout: default
 ---
 {%- include view-context.html -%}
-{%- assign families = site.data.families -%}
-{%- assign rubric = site.data.rubric -%}
-{%- assign journeys = site.data.journeys -%}
-{%- assign roles = site.data.roles.roles -%}
-{%- assign skills = site.data.skill_list -%}
+{%- assign families = data.families -%}
+{%- assign rubric = data.rubric -%}
+{%- assign journeys = data.journeys -%}
+{%- assign roles = data.roles.roles -%}
+{%- assign skills = data.skill_list -%}
 {%- assign view_id = cur_view.id -%}
 {%- assign kind = cur_view.subtabs -%}
 {%- assign sub = page.sub -%}
 {%- if kind == "tracks" and sub == nil -%}{%- assign sub = cur_subs[0].id -%}{%- endif -%}
 {%- assign tool_total = 0 -%}
-{%- for f in families -%}{%- assign n = site.data.tools[f.id] | size -%}{%- assign tool_total = tool_total | plus: n -%}{%- endfor -%}
+{%- for f in families -%}{%- assign n = data.tools[f.id] | size -%}{%- assign tool_total = tool_total | plus: n -%}{%- endfor -%}
 
-<div id="app" data-view="{{ view_id }}" data-sub="{{ sub }}" data-base="{{ '' | relative_url }}" data-repo="{{ site.repo_url }}" data-v="{{ site.time | date: '%s' }}">
+<div id="app" data-view="{{ view_id }}" data-sub="{{ sub }}" data-base="{{ '' | relative_url }}"{% if home != "" %} data-home="{{ home | relative_url }}" data-lang="zh"{% endif %} data-repo="{{ site.repo_url }}" data-v="{{ site.time | date: '%s' }}">
 
   <div class="topbar">
     {%- include view-tabs.html current=view_id %}
     {%- unless view_id == "ask" %}
     <div class="toolbar js-only" hidden>
-      <input id="q" type="search" placeholder="Find a {% if view_id == 'roles' %}role or tool{% elsif view_id == 'skills' %}skill{% else %}tool{% endif %}…" aria-label="Find" autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="{% if view_id == 'roles' %}{{ "Find a role or tool…" | t }}{% elsif view_id == 'skills' %}{{ "Find a skill…" | t }}{% else %}{{ "Find a tool…" | t }}{% endif %}" aria-label="{{ "Find" | t }}" autocomplete="off" spellcheck="false">
     </div>
     {%- endunless %}
   </div>
@@ -30,42 +30,43 @@ layout: default
   <p class="sr-only" id="view-blurb">{{ cur_view.blurb }}</p>
 
   {%- unless kind == "none" %}
-  <nav class="subtabs" id="subtabs" aria-label="Sub-tabs">
+  <nav class="subtabs" id="subtabs" aria-label="{{ "Sub-tabs" | t }}">
     {%- unless kind == "tracks" %}
-    <a class="subtab" data-sub="" href="{{ '/' | append: view_id | append: '/' | relative_url }}"{% if sub == nil %} aria-current="page"{% endif %}><span class="sw sw-all" aria-hidden="true"></span>All</a>
+    <a class="subtab" data-sub="" href="{{ '/' | prepend: home | append: view_id | append: '/' | relative_url }}"{% if sub == nil %} aria-current="page"{% endif %}><span class="sw sw-all" aria-hidden="true"></span>{{ "All" | t }}</a>
     {%- endunless %}
     {%- for s in cur_subs %}
     {%- case kind %}
-      {%- when "families" %}{% assign n = site.data.tools[s.id] | size %}
+      {%- when "families" %}{% assign n = data.tools[s.id] | size %}
       {%- when "roles" %}{% assign n = roles | where: "group", s.id | size %}
       {%- when "skills" %}{% assign n = skills | where: "cat", s.id | size %}
       {%- else %}{% assign n = nil %}
     {%- endcase %}
-    <a class="subtab" data-sub="{{ s.id }}"{% if s.color %} style="--c: {{ s.color }}"{% endif %} href="{{ '/' | append: view_id | append: '/' | append: s.id | append: '/' | relative_url }}"{% if s.id == sub %} aria-current="page"{% endif %}>{% if s.color %}<span class="sw" aria-hidden="true"></span>{% endif %}{{ s.name }}{% if n %} <small>{{ n }}</small>{% endif %}</a>
+    <a class="subtab" data-sub="{{ s.id }}"{% if s.color %} style="--c: {{ s.color }}"{% endif %} href="{{ '/' | prepend: home | append: view_id | append: '/' | append: s.id | append: '/' | relative_url }}"{% if s.id == sub %} aria-current="page"{% endif %}>{% if s.color %}<span class="sw" aria-hidden="true"></span>{% endif %}{{ s.name }}{% if n %} <small>{{ n }}</small>{% endif %}</a>
     {%- endfor %}
     <span class="view-count">
-      {%- if view_id == "roles" %}<strong>{{ roles | size }}</strong> roles
-      {%- elsif view_id == "skills" %}<strong>{{ skills | size }}</strong> skills
-      {%- else %}<strong>{{ tool_total }}</strong> tools{% endif -%}
+      {%- if view_id == "roles" %}<strong>{{ roles | size }}</strong> {{ "roles" | t }}
+      {%- elsif view_id == "skills" %}<strong>{{ skills | size }}</strong> {{ "skills" | t }}
+      {%- else %}<strong>{{ tool_total }}</strong> {{ "tools" | t }}{% endif -%}
     </span>
   </nav>
   {%- endunless %}
 
   {%- if view_id == "radar" and sub == nil %}
   {%- comment -%}Most people land on this chart and leave. A job is a place to start (docs/adr/0001).{%- endcomment %}
-  <nav class="subtabs" aria-label="Start with your job">
-    <span class="view-count start-label">Start with your job</span>
-    {%- for g in site.data.roles.groups %}
-    <a class="subtab" href="{{ '/roles/' | append: g.id | append: '/' | relative_url }}">{{ g.name }} <small aria-hidden="true">&#8594;</small></a>
+  <nav class="subtabs" aria-label="{{ "Start with your job" | t }}">
+    <span class="view-count start-label">{{ "Start with your job" | t }}</span>
+    {%- for g in data.roles.groups %}
+    <a class="subtab" href="{{ '/roles/' | prepend: home | append: g.id | append: '/' | relative_url }}">{{ g.name }} <small aria-hidden="true">&#8594;</small></a>
     {%- endfor %}
   </nav>
   {%- endif %}
 
   <section class="stage-wrap" aria-label="{{ cur_view.title }}">
-    <div id="stage" class="stage stage-{{ view_id }}" role="img" aria-label="{{ cur_view.title }}. The same data is in the table below."></div>
+    <div id="stage" class="stage stage-{{ view_id }}" role="img" aria-label="{{ cur_view.title }}. {{ "The same data is in the table below." | t }}"></div>
   </section>
 
   <section class="explain">
+    {%- if page.lang == "zh" %}{% include zh/explain.html %}{% else %}
     {%- case view_id %}
     {%- when "compass" %}
     <h2>How a dot gets its spot</h2>
@@ -105,27 +106,28 @@ layout: default
       <li><strong>Picked right.</strong> Haiku sees the list of skills, like a real agent does, and gets 3 requests: 2 where this skill should be used and 1 that only sounds similar. It scores a point for each request it sends the right way.</li>
       <li><strong>Followed right.</strong> Haiku reads the whole skill and a real request, then says its first step. A second Haiku call checks that step against the one the skill asks for.</li>
     </ol>
-    <p>Score: 1 point per request picked right (3) plus 2 points for following right, out of 5, shown out of 100. Further right is better. Green is 80 and up, amber 50 to 79, red below 50. Pick a kind of skill to see them as a leaderboard, best first. Haiku only sees skills from the same repo when it picks, as if you had installed that one collection. The test questions were written from each skill's own text by a stronger model, so a skill is never graded on something it does not claim to do.{% if site.data.skill_evals.model %} Last run: {{ site.data.skill_evals.model }}, {{ site.data.skill_evals.ran | slice: 0, 10 }}.{% endif %}</p>
+    <p>Score: 1 point per request picked right (3) plus 2 points for following right, out of 5, shown out of 100. Further right is better. Green is 80 and up, amber 50 to 79, red below 50. Pick a kind of skill to see them as a leaderboard, best first. Haiku only sees skills from the same repo when it picks, as if you had installed that one collection. The test questions were written from each skill's own text by a stronger model, so a skill is never graded on something it does not claim to do.{% if data.skill_evals.model %} Last run: {{ data.skill_evals.model }}, {{ data.skill_evals.ran | slice: 0, 10 }}.{% endif %}</p>
     {%- when "portfolio" %}
     <h2>How your portfolio works</h2>
-    <p>Rate only what you have really used: <b>1</b> used it, <b>2</b> use it often, <b>3</b> expert. Your best-fit role comes from the {{ site.data.roles.roles | size }} job loadouts on the <a href="{{ '/roles/' | relative_url }}">Roles</a> tab: a must-have tool counts 3, an every-day tool 2, a good-to-know tool 1, each times your level. Many roles share generic tools like GitHub Actions or Terraform, so if you rated none of a role's key tools (marked ★ on its card), its match is halved. Your skill shape adds up your ratings per family of tools.</p>
+    <p>Rate only what you have really used: <b>1</b> used it, <b>2</b> use it often, <b>3</b> expert. Your best-fit role comes from the {{ data.roles.roles | size }} job loadouts on the <a href="{{ '/roles/' | prepend: home | relative_url }}">Roles</a> tab: a must-have tool counts 3, an every-day tool 2, a good-to-know tool 1, each times your level. Many roles share generic tools like GitHub Actions or Terraform, so if you rated none of a role's key tools (marked ★ on its card), its match is halved. Your skill shape adds up your ratings per family of tools.</p>
     <p>Your ratings live in your browser and in your page link, so the link <em>is</em> your page. Nothing is sent anywhere until you click <strong>Publish my CV</strong>: then your ratings and name go to pages.flisk.si, which builds a public CV page you can update or delete with the link you get. Publishing needs a GitHub sign-in (we read only your public login): one CV per GitHub account, at pages.flisk.si/@your-login/cv/. Or download it as a single web page to host it yourself.</p>
     {%- when "ask" %}
     <h2>How Ask works</h2>
     <p>Ask never calls an AI. It finds the tools you name in this site's data and shows them side by side, the same checklist as the Compass. Name one tool to see its closest alternatives. Name a kind of tool, like "package manager" or "agent framework", to see the best of that kind. Then, if you want an opinion, hand the question and the data to your own AI.</p>
     {%- endcase %}
+    {%- endif %}
   </section>
 
   {%- if view_id == "roles" %}
   <details class="all-list">
-    <summary>The same roles as a table</summary>
+    <summary>{{ "The same roles as a table" | t }}</summary>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Role</th><th scope="col">What they do</th><th scope="col">Named by 25% or more of US job ads</th><th scope="col">Our list: first</th><th scope="col">Then</th><th scope="col">Later</th><th scope="col">Courses</th></tr></thead>
+        <thead><tr><th scope="col">{{ "Role" | t }}</th><th scope="col">{{ "What they do" | t }}</th><th scope="col">{{ "Named by 25% or more of US job ads" | t }}</th><th scope="col">{{ "Our list: first" | t }}</th><th scope="col">{{ "Then" | t }}</th><th scope="col">{{ "Later" | t }}</th><th scope="col">{{ "Courses" | t }}</th></tr></thead>
         <tbody>
           {%- for r in roles %}
           <tr data-sub="{{ r.group }}"{% if sub and sub != r.group %} hidden{% endif %}>
-            <th scope="row">{{ r.name }}</th><td>{{ r.what }}</td><td>{% assign us = site.data.market.counted.roles[r.id].us %}{% if us.ads < site.data.market.published.least %}{% assign us = nil %}{% endif %}{% if site.data.market.published.roles[r.id].us %}{% assign us = site.data.market.published.roles[r.id].us %}{% endif %}{% for a in us.skills %}{% if a[1] >= 25 %}{% unless forloop.first %}, {% endunless %}{{ a[0] }} {{ a[1] }}%{% endif %}{% else %}Too few ads to count{% endfor %}</td><td>{{ r.core | join: ", " }}</td><td>{{ r.daily | join: ", " }}</td><td>{{ r.nice | join: ", " }}</td><td>{% for id in r.learn %}{% assign c = site.data.roles.courses | where: "id", id | first %}<a href="https://learn.flisk.si/courses/{{ c.id }}" rel="noopener">{{ c.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
+            <th scope="row">{{ r.name }}</th><td>{{ r.what }}</td><td>{% assign us = data.market.counted.roles[r.id].us %}{% if us.ads < data.market.published.least %}{% assign us = nil %}{% endif %}{% if data.market.published.roles[r.id].us %}{% assign us = data.market.published.roles[r.id].us %}{% endif %}{% for a in us.skills %}{% if a[1] >= 25 %}{% unless forloop.first %}, {% endunless %}{{ a[0] }} {{ a[1] }}%{% endif %}{% else %}{{ "Too few ads to count" | t }}{% endfor %}</td><td>{{ r.core | join: ", " }}</td><td>{{ r.daily | join: ", " }}</td><td>{{ r.nice | join: ", " }}</td><td>{% for id in r.learn %}{% assign c = data.roles.courses | where: "id", id | first %}<a href="https://learn.flisk.si/courses/{{ c.id }}" rel="noopener">{{ c.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
           </tr>
           {%- endfor %}
         </tbody>
@@ -134,16 +136,16 @@ layout: default
   </details>
   {%- elsif view_id == "skills" %}
   <details class="all-list">
-    <summary>The same skills as a table</summary>
+    <summary>{{ "The same skills as a table" | t }}</summary>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Skill</th><th scope="col">From</th><th scope="col">What it does</th><th scope="col">Score</th><th scope="col">Picked right</th><th scope="col">Followed right</th></tr></thead>
+        <thead><tr><th scope="col">{{ "Skill" | t }}</th><th scope="col">{{ "From" | t }}</th><th scope="col">{{ "What it does" | t }}</th><th scope="col">{{ "Score" | t }}</th><th scope="col">{{ "Picked right" | t }}</th><th scope="col">{{ "Followed right" | t }}</th></tr></thead>
         <tbody>
           {%- for s in skills %}
           <tr data-sub="{{ s.cat }}"{% if sub and sub != s.cat %} hidden{% endif %}>
             <th scope="row"><a href="https://github.com/{{ s.source }}/blob/HEAD/{{ s.path }}" rel="noopener">{{ s.name }}</a></th>
             <td>{{ s.source }}</td><td>{{ s.what }}</td>
-            <td>{% if s.result %}{{ s.result.score }}{% else %}not tested yet{% endif %}</td>
+            <td>{% if s.result %}{{ s.result.score }}{% else %}{{ "not tested yet" | t }}{% endif %}</td>
             <td>{% if s.result %}{{ s.result.picked }}/{{ s.result.picked_of }}{% endif %}</td>
             <td>{% if s.result %}{{ s.result.followed }}/{{ s.result.followed_of }}{% endif %}</td>
           </tr>
@@ -154,20 +156,20 @@ layout: default
   </details>
   {%- elsif view_id != "ask" and view_id != "portfolio" %}
   <details class="all-list">
-    <summary>The same tools as a table</summary>
+    <summary>{{ "The same tools as a table" | t }}</summary>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Tool</th><th scope="col">Family</th><th scope="col">Category</th><th scope="col">Ring</th><th scope="col">License</th><th scope="col">Easy to use</th><th scope="col">Big real systems</th></tr></thead>
+        <thead><tr><th scope="col">{{ "Tool" | t }}</th><th scope="col">{{ "Family" | t }}</th><th scope="col">{{ "Category" | t }}</th><th scope="col">{{ "Ring" | t }}</th><th scope="col">{{ "License" | t }}</th><th scope="col">{{ "Easy to use" | t }}</th><th scope="col">{{ "Big real systems" | t }}</th></tr></thead>
         <tbody>
           {%- for f in families %}
           {%- assign row_hidden = false %}
           {%- if kind == "families" and sub and sub != f.id %}{% assign row_hidden = true %}{% endif %}
-          {%- for t in site.data.tools[f.id] %}
+          {%- for t in data.tools[f.id] %}
           <tr data-sub="{{ f.id }}"{% if row_hidden %} hidden{% endif %}>
             <th scope="row"><a href="{{ t.url }}" rel="noopener">{{ t.name }}</a> <span class="muted">{{ t.tagline }}</span></th>
             <td>{{ f.name }}</td>
             <td>{{ t.cat }}</td>
-            <td><a href="{{ t.evidence }}" rel="noopener">{{ t.ring | capitalize }}</a></td>
+            <td><a href="{{ t.evidence }}" rel="noopener">{{ t.ring | capitalize | t }}</a></td>
             <td>{{ rubric.licenses[t.license] }}</td>
             <td>{{ t.dx | size | times: 10 }}</td>
             <td>{{ t.parity | size | times: 10 }}</td>
@@ -180,7 +182,7 @@ layout: default
   </details>
   {%- endif %}
 
-  <div id="tray" class="tray" aria-label="Tools to compare" hidden></div>
+  <div id="tray" class="tray" aria-label="{{ "Tools to compare" | t }}" hidden></div>
   <div id="cmp" class="cmp" hidden></div>
   <div id="tip" class="tip" role="tooltip" hidden></div>
 </div>

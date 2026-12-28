@@ -1,0 +1,7 @@
+---
+layout: null
+permalink: /assets/data.zh.json
+lang: zh
+---
+{%- include lang.html -%}
+{%- include data.json -%}

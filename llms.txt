@@ -14,6 +14,7 @@ layout: null
 ## More
 
 - [Findings]({{ site.url }}{{ site.baseurl }}/findings/): what the data says.
+- [中文]({{ site.url }}{{ site.baseurl }}/zh/): every page in Chinese
 - [About]({{ site.url }}{{ site.baseurl }}/about/)
 - [Data as JSON]({{ site.url }}{{ site.baseurl }}/assets/data.json)
 - [Description of the data]({{ site.url }}{{ site.baseurl }}/openapi.json): OpenAPI 3.1

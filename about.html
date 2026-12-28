@@ -2,14 +2,17 @@
 layout: default
 title: How it works
 permalink: /about/
+translated: true
 ---
-{%- assign meta = site.data.meta -%}
-{%- assign rubric = site.data.rubric -%}
+{%- include lang.html -%}
+{%- assign meta = data.meta -%}
+{%- assign rubric = data.rubric -%}
 {%- assign tool_total = 0 -%}
-{%- for f in site.data.families -%}{%- assign n = site.data.tools[f.id] | size -%}{%- assign tool_total = tool_total | plus: n -%}{%- endfor -%}
+{%- for f in data.families -%}{%- assign n = data.tools[f.id] | size -%}{%- assign tool_total = tool_total | plus: n -%}{%- endfor -%}
+{%- if page.lang == "zh" -%}{%- include zh/about.html -%}{%- else -%}
 <section class="prose">
   <h1>How it works</h1>
-  <p>{{ tool_total }} developer tools across {{ site.data.families | size }} families, drawn eight ways. Stars, releases and archive notices come live from GitHub every week; see <a href="{{ '/findings/' | relative_url }}">Findings</a> for what the data says. It is a wiki in a Git repo: anyone can open a pull request, and the history of every dot is public.</p>
+  <p>{{ tool_total }} developer tools across {{ data.families | size }} families, drawn eight ways. Stars, releases and archive notices come live from GitHub every week; see <a href="{{ '/findings/' | relative_url }}">Findings</a> for what the data says. It is a wiki in a Git repo: anyone can open a pull request, and the history of every dot is public.</p>
 
   <h2>The four views</h2>
   <ul>
@@ -17,12 +20,12 @@ permalink: /about/
     <li><strong>Compass.</strong> Left to right: how easy it is to use. Bottom to top: is it made for small, simple setups, or for big, real systems with many services, databases, Kubernetes, the cloud and big teams? A tool earns 10 points per criterion it meets on each axis.</li>
     <li><strong>Lab.</strong> A periodic table of the same tools. The formula on each tile is its two Compass scores.</li>
     <li><strong>Journeys.</strong> Eight levels from your first lockfile to platform architect, walked by four tracks, including one for building with coding agents.</li>
-    <li><strong>Roles.</strong> {{ site.data.roles.roles | size }} jobs and the tools each one needs: must have, every day, good to know.</li>
-    <li><strong>Skills.</strong> {{ site.data.skill_list | size }} free AI agent skills from GitHub, each tested by a small model (Haiku): is it picked for the right request, and is it followed right?</li>
+    <li><strong>Roles.</strong> {{ data.roles.roles | size }} jobs and the tools each one needs: must have, every day, good to know.</li>
+    <li><strong>Skills.</strong> {{ data.skill_list | size }} free AI agent skills from GitHub, each tested by a small model (Haiku): is it picked for the right request, and is it followed right?</li>
     <li><strong>Portfolio.</strong> Rate the tools you know from 0 to 3. Get your best-fit role, your skill shape and a page you can share. Nothing is sent anywhere until you click Publish my CV, which sends your ratings and name to pages.flisk.si for a public CV page. Publishing needs a GitHub sign-in, which only reads your public login: one CV per GitHub account.</li>
     <li><strong>Ask.</strong> Type what you want to compare. The answer comes from this data, with no AI call; you can hand it to your own AI after.</li>
   </ul>
-  <p>Want the commands, not the scores? <a href="{{ site.data.cmd.site }}" rel="noopener">cmd.flisk.si</a> compares what you type for the same job, tool by tool. Tools that are on both sites link across.</p>
+  <p>Want the commands, not the scores? <a href="{{ data.cmd.site }}" rel="noopener">cmd.flisk.si</a> compares what you type for the same job, tool by tool. Tools that are on both sites link across.</p>
   <p>Every view has sub-tabs, and each sub-tab has its own address, so you can share exactly what you are looking at. Hover or focus a tool for details. Click up to 5 tools in any view to compare them side by side. Your picks are kept in the address, so you can share a comparison. Logos come from <a href="https://simpleicons.org" rel="noopener">Simple Icons</a> (CC0) and project GitHub organizations; they belong to their owners.</p>
 
   <h2>Honesty rules</h2>
@@ -51,3 +54,4 @@ permalink: /about/
   <p>Tools live in <a href="{{ site.repo_url }}/tree/main/_data/tools" rel="noopener"><code>_data/tools/&lt;family&gt;.yml</code></a>. Edit the file on GitHub, or run <code>ruby scripts/check-data.rb</code> locally before opening a pull request. The <a href="{{ site.repo_url }}/blob/main/CONTRIBUTING.md" rel="noopener">contributing guide</a> has the format.</p>
   <p>Who decides? For now the maintainers of <a href="{{ site.repo_url }}" rel="noopener">flisk-sh/roadmap</a> review pull requests against the rules above. If you want to help edit, say so in an issue.</p>
 </section>
+{%- endif -%}
