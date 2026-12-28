@@ -2162,7 +2162,7 @@
       else a.removeAttribute("aria-current");
     });
     var v = viewInfo(), name = subName();
-    document.title = v.title + (name ? ": " + name : "") + " | DevEx Roadmap";
+    document.title = v.title + (name ? ": " + name : "") + " | Flisk DevEx Roadmap";
     var filters = v.subtabs === "families" || v.subtabs === "roles" || v.subtabs === "skills";
     document.querySelectorAll(".all-list tbody tr[data-sub]").forEach(function (tr) {
       tr.hidden = filters && !!state.sub && tr.getAttribute("data-sub") !== state.sub;
