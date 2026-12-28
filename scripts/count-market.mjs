@@ -13,7 +13,7 @@ const WRITES_CODE = /(software|backend|back[- ]end|full[\s-]?stack|platform|serv
 const RUNS_THINGS = /site reliability|\bsre\b|dev\s?ops|(platform|infrastructure|cloud) engineer|kubernetes/i;
 
 // title  The ads that count for a role. not: titles to leave out. names: only ads whose text names this skill too, for a role
-//        that is a specialty and not a job title; about then says on the card which ads were counted.
+//        that is a specialty and not a job title; `about` in published.yml says on the card which ads were counted.
 export const ROLES = {
   'backend-engineer': { title: /back[\s-]?end/i, not: OTHER_JOB },
   'frontend-engineer': { title: /front[\s-]?end|\bui engineer|\bweb (engineer|developer)|react (developer|engineer)/i, not: OTHER_JOB },
@@ -37,7 +37,7 @@ export const ROLES = {
   'observability-engineer': { title: RUNS_THINGS, not: NOT_SOFTWARE, names: 'Observability' },
   'data-engineer': { title: /data engineer|analytics engineer|engineer,? .*data (platform|infrastructure|pipelines?)/i, not: NOT_SOFTWARE },
   'ml-engineer': { title: /(machine learning|\bml\b).*engineer|engineer.*(machine learning|\bml\b)/i, not: NOT_SOFTWARE },
-  'mlops-engineer': { title: /ml ?ops|(machine learning|\bml\b|\bai\b)[ /]*(platform|infrastructure|infra)\b.*|engineer.*\b(ml|ai) (platform|infrastructure|infra)\b/i, not: NOT_SOFTWARE },
+  'mlops-engineer': { title: /(ml ?ops|(machine learning|\bml\b|\bai\b)[ /]*(platform|infrastructure|infra)\b).*(engineer|developer)|(engineer|developer).*ml ?ops|engineer.*\b(ml|ai|machine learning) (platform|infrastructure|infra)\b/i, not: NOT_SOFTWARE },
   'ai-architect': { title: /\bai\b.*architect|architect.*\bai\b/i, not: NOT_SOFTWARE },
   'llm-inference-engineer': { title: /inference.*engineer|engineer.*inference/i, not: NOT_SOFTWARE },
   'qa-automation-engineer': { title: /\bqa\b.*engineer|test automation|sdet|engineer in test|software (test|quality)/i, not: NOT_SOFTWARE },
@@ -52,7 +52,7 @@ export const ROLES = {
   'ai-engineering-lead': { title: /engineering manager.*\b(ai|ml|machine learning|agents?)\b|\b(ai|ml|machine learning)\b.*engineering manager|manager,? .*engineering.*\b(ai|ml|machine learning)\b/i, not: /\b(sales|account|marketing|recruit\w*|intern(ship)?|hardware)\b/i },
   'staff-engineer': { title: /\b(staff|principal)\b.*(software|backend|platform|infrastructure|full[\s-]?stack|frontend).*engineer|\b(staff|principal) engineer/i, not: NOT_SOFTWARE },
   'software-architect': { title: /(software|enterprise|application|cloud|technical|solution) architect/i, not: NOT_SOFTWARE },
-  'engineering-manager': { title: /engineering manager|manager,? (of )?(software )?engineering/i, not: /\b(sales|account|marketing|recruit\w*|intern(ship)?|hardware|mechanical|electrical|manufacturing|propulsion|avionics|maintenance|flight|facilities|analytical|civil|test|quality|supplier|solutions?)\b/i },
+  'engineering-manager': { title: /engineering manager|manager,? (of )?(software )?engineering/i, not: /\b(program manage(r|ment)|program engineering|product manager|project manager|sales|account|marketing|recruit\w*|intern(ship)?|hardware|mechanical|electrical|manufacturing|propulsion|avionics|maintenance|flight|facilities|analytical|civil|test|quality|supplier|solutions?)\b/i },
 };
 
 const STATES = /, (A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b/;
@@ -99,7 +99,8 @@ export const SKILLS = {
   'Penetration testing': /penetration test|pentest/i, OWASP: /owasp/i, 'SOC 2': /soc ?2/i, Salesforce: /salesforce/i, Webhooks: /webhooks?/i, 'System design': /system design/i,
   'Docker Compose': /docker[ -]compose/i, Testcontainers: /testcontainers/i, Flyway: /flyway/i, SQLAlchemy: /sqlalchemy/i, WireMock: /wiremock/i, Prisma: /\bprisma\b/i,
 };
-const OWN = { databricks: ['Databricks', 'Spark', 'MLflow'], snowflake: ['Snowflake'], pulumi: ['Pulumi'],  mongodb: ['MongoDB'], hashicorp: ['Terraform'], gitlab: ['CI/CD', 'GitLab CI'], datadog: ['Datadog', 'Observability'], grafanalabs: ['Grafana', 'Prometheus', 'Observability', 'OpenTelemetry'], dbtlabsinc: ['dbt'], dagsterlabs: ['Dagster'], anthropic: ['Claude', 'LLMs'], figma: ['Figma'], confluent: ['Kafka'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
+// By board name in market-boards.json. A test keeps the two in step.
+export const OWN = { databricks: ['Databricks', 'Spark', 'MLflow'], pulumicorporation: ['Pulumi'], mongodb: ['MongoDB'], gitlab: ['CI/CD', 'GitLab CI'], datadog: ['Datadog', 'Observability'], grafanalabs: ['Grafana', 'Prometheus', 'Observability', 'OpenTelemetry'], anthropic: ['Claude', 'LLMs'], figma: ['Figma'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
 
 /** ads: [{ company, title, location, text }] -> { role: { place: { ads, employers, skills: { name: percent } } } } */
 export function count(ads) {

@@ -1,7 +1,8 @@
 // Run with: node --test scripts/count-market.test.mjs
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { count, PLACES, plain } from './count-market.mjs';
+import { count, PLACES, plain, OWN } from './count-market.mjs';
 
 const ad = (company, title, location, text) => ({ company, title, location, text });
 
@@ -33,4 +34,15 @@ test('US places are found by state, and other countries are not taken for one', 
 test('a specialty is counted from the ads that name it, and its own skill gets no share', () => {
   const r = count([ad('a', 'Software Engineer', 'Boston', 'Java and Kafka'), ad('b', 'Software Engineer', 'Boston', 'Ruby')])['java-engineer'].us;
   assert.deepEqual(r, { ads: 1, employers: 1, skills: { Kafka: 100 } });
+});
+
+test('every employer whose own product is left out is one we read', () => {
+  const boards = JSON.stringify(JSON.parse(readFileSync(new URL('./market-boards.json', import.meta.url), 'utf8')));
+  assert.deepEqual(Object.keys(OWN).filter((k) => !boards.includes(`"${k}"`)), []);
+});
+
+test('a title that only mentions the work is another job', () => {
+  const r = count([ad('a', 'AI Platform Specialist', 'Boston', 'Python'), ad('b', 'Technical Program Manager, Engineering', 'Boston', 'Python'), ad('c', 'Senior MLOps Engineer', 'Boston', 'Python'), ad('d', 'Engineering Manager, Payments', 'Boston', 'Python')]);
+  assert.equal(r['mlops-engineer'].us.ads, 1);
+  assert.equal(r['engineering-manager'].us.ads, 1);
 });
