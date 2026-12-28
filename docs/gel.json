@@ -1,5 +1,6 @@
 {
   "mode": "block",
+  "finished": { "what": "Opened a tool or a skill they found", "event": ["open_tool"] },
   "guards": {
     "secret-scan": "block",
     "pinned-actions": "report",
