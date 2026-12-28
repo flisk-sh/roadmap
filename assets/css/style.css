@@ -469,6 +469,8 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .line-learn { margin-top: 0.5rem; }
 .pill-learn { padding: 0.18rem 0.7rem; border: 1px solid var(--line-strong); color: inherit; text-decoration: none; cursor: pointer; }
 .pill-learn:hover { border-color: var(--accent); background: var(--accent-tint); }
+.pill-learn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+.slot-learn .pill { font-size: 0.75rem; }
 .track-tip { margin: 0.7rem 0 0; padding-left: 0.7rem; border-left: 3px solid var(--c); color: var(--muted); font-size: 0.85rem; }
 .metro-end { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0 1rem; align-items: center; }
 .metro-end .node { margin: 0 auto; background: var(--c); color: #0b0b10; }
