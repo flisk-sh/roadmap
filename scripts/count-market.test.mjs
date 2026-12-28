@@ -29,3 +29,8 @@ test('US places are found by state, and other countries are not taken for one', 
   for (const l of ['Remote - California', 'Bethesda, Maryland', 'Plano, Texas', 'Omaha, NE', 'New York']) assert.equal(PLACES.us(l), true, l);
   for (const l of ['Bengaluru, IN', 'Berlin, DE', 'Toronto, Canada', 'Tbilisi, Georgia']) assert.equal(PLACES.us(l), false, l);
 });
+
+test('a specialty is counted from the ads that name it, and its own skill gets no share', () => {
+  const r = count([ad('a', 'Software Engineer', 'Boston', 'Java and Kafka'), ad('b', 'Software Engineer', 'Boston', 'Ruby')])['java-engineer'].us;
+  assert.deepEqual(r, { ads: 1, employers: 1, skills: { Kafka: 100 } });
+});

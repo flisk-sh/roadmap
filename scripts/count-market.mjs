@@ -6,13 +6,54 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const ROLES = {
-  'backend-engineer': /back[\s-]?end/i,
-  'frontend-engineer': /front[\s-]?end|\bui engineer|\bweb (engineer|developer)|react (developer|engineer)/i,
-  'ai-agent-engineer': /\b(ai|genai|gen ai|llm|agentic|agents?|applied ai|generative ai)\b.*\b(engineer|developer)|\bengineer\b.*\b(agents?|agentic|llm|genai|applied ai|ai products?)\b/i,
-};
 // Titles that hold a role's words but are another job.
 const OTHER_JOB = /\b(manager|director|head of|vp|recruit\w*|sales|account|solutions?|support|marketing|designer|intern(ship)?|working student|lead gen|hardware|product manager|partner|customer|deployed|analyst|counsel|success|security|test|qa|sdet|data ?cent\w+|mechanical|electrical|gtm|infrastructure|platform reliability|research)\b/i;
+const NOT_SOFTWARE = /\b(manager|director|head of|vp|recruit\w*|sales|account|marketing|designer|intern(ship)?|working student|partner|customer success|analyst|counsel|hardware|mechanical|electrical|propulsion|avionics|manufacturing|flight|satellite|rf|optical|structur\w+|supplier|facilities|data ?cent\w+|construction|civil|starship|vehicle|missiles?|weapons?|mission|embedded|firmware|network|it support|desktop)\b/i;
+const WRITES_CODE = /(software|backend|back[- ]end|full[\s-]?stack|platform|server) .*(engineer|developer)|(engineer|developer).*(software|backend|back[- ]end|full[\s-]?stack)|software (engineer|developer)/i;
+const RUNS_THINGS = /site reliability|\bsre\b|dev\s?ops|(platform|infrastructure|cloud) engineer|kubernetes/i;
+
+// title  The ads that count for a role. not: titles to leave out. names: only ads whose text names this skill too, for a role
+//        that is a specialty and not a job title; about then says on the card which ads were counted.
+export const ROLES = {
+  'backend-engineer': { title: /back[\s-]?end/i, not: OTHER_JOB },
+  'frontend-engineer': { title: /front[\s-]?end|\bui engineer|\bweb (engineer|developer)|react (developer|engineer)/i, not: OTHER_JOB },
+  'ai-agent-engineer': { title: /\b(ai|genai|gen ai|llm|agentic|agents?|applied ai|generative ai)\b.*\b(engineer|developer)|\bengineer\b.*\b(agents?|agentic|llm|genai|applied ai|ai products?)\b/i, not: OTHER_JOB },
+  'fullstack-engineer': { title: /full[\s-]?stack/i, not: NOT_SOFTWARE },
+  'product-engineer': { title: /(^|\b(senior|sr\.?|staff|lead|principal|founding|ai) )product engineer/i, not: NOT_SOFTWARE },
+  'mobile-engineer': { title: /\b(ios|android|mobile)\b.*(engineer|developer)|(engineer|developer).*\b(ios|android|mobile)\b/i, not: NOT_SOFTWARE },
+  'java-engineer': { title: WRITES_CODE, not: NOT_SOFTWARE, names: 'Java' },
+  'python-engineer': { title: WRITES_CODE, not: NOT_SOFTWARE, names: 'Python' },
+  'dotnet-engineer': { title: WRITES_CODE, not: NOT_SOFTWARE, names: 'C# / .NET' },
+  'php-engineer': { title: WRITES_CODE, not: NOT_SOFTWARE, names: 'PHP' },
+  'ruby-engineer': { title: WRITES_CODE, not: NOT_SOFTWARE, names: 'Ruby' },
+  'serverless-engineer': { title: WRITES_CODE, not: NOT_SOFTWARE, names: 'Serverless' },
+  'platform-engineer': { title: /platform engineer/i, not: NOT_SOFTWARE },
+  sre: { title: /site reliability|\bsre\b/i, not: NOT_SOFTWARE },
+  'devops-engineer': { title: /dev\s?ops/i, not: NOT_SOFTWARE },
+  'infra-cloud-engineer': { title: /(infrastructure|cloud) engineer|engineer,? .*infrastructure/i, not: NOT_SOFTWARE },
+  'kubernetes-engineer': { title: RUNS_THINGS, not: NOT_SOFTWARE, names: 'Kubernetes' },
+  'release-engineer': { title: /(release|build)( and release)? engineer/i, not: NOT_SOFTWARE },
+  'devprod-engineer': { title: /(developer|engineering) (productivity|experience|platform|tools|tooling)|dev ?ex\b/i, not: NOT_SOFTWARE },
+  'observability-engineer': { title: RUNS_THINGS, not: NOT_SOFTWARE, names: 'Observability' },
+  'data-engineer': { title: /data engineer|analytics engineer|engineer,? .*data (platform|infrastructure|pipelines?)/i, not: NOT_SOFTWARE },
+  'ml-engineer': { title: /(machine learning|\bml\b).*engineer|engineer.*(machine learning|\bml\b)/i, not: NOT_SOFTWARE },
+  'mlops-engineer': { title: /ml ?ops|(machine learning|\bml\b|\bai\b)[ /]*(platform|infrastructure|infra)\b.*|engineer.*\b(ml|ai) (platform|infrastructure|infra)\b/i, not: NOT_SOFTWARE },
+  'ai-architect': { title: /\bai\b.*architect|architect.*\bai\b/i, not: NOT_SOFTWARE },
+  'llm-inference-engineer': { title: /inference.*engineer|engineer.*inference/i, not: NOT_SOFTWARE },
+  'qa-automation-engineer': { title: /\bqa\b.*engineer|test automation|sdet|engineer in test|software (test|quality)/i, not: NOT_SOFTWARE },
+  'security-engineer': { title: /security engineer|engineer,? .*security/i, not: NOT_SOFTWARE },
+  'devsecops-engineer': { title: /devsecops|(product|application|cloud|infrastructure) security.*engineer|security engineer.*(product|application|cloud|infrastructure|devsecops)/i, not: NOT_SOFTWARE },
+  'forward-deployed-engineer': { title: /forward[- ]deployed.*engineer|engineer.*forward[- ]deployed/i, not: NOT_SOFTWARE },
+  'solutions-engineer': { title: /solutions? (engineer|architect)|sales engineer/i, not: /\b(manager|director|head of|vp|recruit\w*|intern(ship)?|hardware|mechanical|electrical)\b/i },
+  'developer-advocate': { title: /developer (advocate|relations|evangelist)|devrel/i, not: /\b(intern(ship)?|recruit\w*)\b/i },
+  'support-engineer': { title: /(technical|product|customer|developer|cloud|software|application) support engineer|support engineer/i, not: NOT_SOFTWARE },
+  'integration-engineer': { title: /integrations? engineer|engineer,? .*integrations/i, not: NOT_SOFTWARE },
+  'tech-lead': { title: /tech(nical)? lead\b.*(software|engineer|platform)|lead (software|backend|frontend|full[\s-]?stack|platform) engineer|software.*tech(nical)? lead/i, not: NOT_SOFTWARE },
+  'ai-engineering-lead': { title: /engineering manager.*\b(ai|ml|machine learning|agents?)\b|\b(ai|ml|machine learning)\b.*engineering manager|manager,? .*engineering.*\b(ai|ml|machine learning)\b/i, not: /\b(sales|account|marketing|recruit\w*|intern(ship)?|hardware)\b/i },
+  'staff-engineer': { title: /\b(staff|principal)\b.*(software|backend|platform|infrastructure|full[\s-]?stack|frontend).*engineer|\b(staff|principal) engineer/i, not: NOT_SOFTWARE },
+  'software-architect': { title: /(software|enterprise|application|cloud|technical|solution) architect/i, not: NOT_SOFTWARE },
+  'engineering-manager': { title: /engineering manager|manager,? (of )?(software )?engineering/i, not: /\b(sales|account|marketing|recruit\w*|intern(ship)?|hardware|mechanical|electrical|manufacturing|propulsion|avionics|maintenance|flight|facilities|analytical|civil|test|quality|supplier|solutions?)\b/i },
+};
 
 const STATES = /, (A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b/;
 // Georgia is left out: it is a country too.
@@ -48,25 +89,36 @@ export const SKILLS = {
   MCP: /\bMCP\b|[Mm]odel [Cc]ontext [Pp]rotocol/, 'Vector databases': /vector (db|database|store|search)|pinecone|weaviate|pgvector|qdrant|milvus/i,
   PyTorch: /pytorch/i, TensorFlow: /tensorflow/i, OpenAI: /\bopenai\b/i, Claude: /\bClaude\b|\bAnthropic\b/, Cursor: /\bCursor\b/, 'Fine-tuning': /fine[- ]?tun/i,
   FastAPI: /fastapi/i, Bedrock: /bedrock/i,
+  Swift: /\bSwift\b/, SwiftUI: /swiftui/i, 'Jetpack Compose': /jetpack compose/i, 'iOS': /\biOS\b/, Android: /\bandroid\b/i,
+  Serverless: /serverless|aws lambda|cloud functions/i, Linux: /\blinux\b/i, Bash: /\bbash\b|shell script/i, Ansible: /ansible/i, Helm: /\bhelm\b/i, 'Argo CD': /argo ?cd/i,
+  Jenkins: /jenkins/i, 'GitHub Actions': /github actions/i, 'GitLab CI': /gitlab/i, Prometheus: /prometheus/i, Grafana: /grafana/i, OpenTelemetry: /opentelemetry/i, Splunk: /splunk/i,
+  Pulumi: /pulumi/i, CloudFormation: /cloudformation/i, 'Infrastructure as code': /infrastructure[- ]as[- ]code|\bIaC\b/i, Networking: /\b(tcp\/ip|dns|vpc|load balanc\w+)\b/i, 'Incident response': /incident (response|management)|on-call/i,
+  Bazel: /\bbazel\b/i, Spark: /\bspark\b/i, Airflow: /airflow/i, dbt: /\bdbt\b/i, Snowflake: /snowflake/i, Databricks: /databricks/i, BigQuery: /bigquery/i, Flink: /\bflink\b/i, Dagster: /dagster/i, Iceberg: /iceberg/i,
+  'Data modeling': /data model/i, ETL: /\be[lt][tl]\b/i, 'scikit-learn': /scikit/i, JAX: /\bJAX\b/, MLflow: /mlflow/i, Kubeflow: /kubeflow/i, SageMaker: /sagemaker/i, Ray: /\bRay\b/, GPUs: /\bgpus?\b/i, CUDA: /\bcuda\b/i, vLLM: /vllm/i,
+  'Deep learning': /deep learning/i, Selenium: /selenium/i, Appium: /appium/i, 'Test automation': /test automation|automated test/i, 'Threat modeling': /threat model/i, SIEM: /\bsiem\b/i, IAM: /\bIAM\b|identity and access/i, SAST: /\bsast\b|static analysis/i,
+  'Penetration testing': /penetration test|pentest/i, OWASP: /owasp/i, 'SOC 2': /soc ?2/i, Salesforce: /salesforce/i, Webhooks: /webhooks?/i, 'System design': /system design/i,
   'Docker Compose': /docker[ -]compose/i, Testcontainers: /testcontainers/i, Flyway: /flyway/i, SQLAlchemy: /sqlalchemy/i, WireMock: /wiremock/i, Prisma: /\bprisma\b/i,
 };
-const OWN = { mongodb: ['MongoDB'], hashicorp: ['Terraform'], gitlab: ['CI/CD'], datadog: ['Datadog'], anthropic: ['Claude', 'LLMs'], figma: ['Figma'], confluent: ['Kafka'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
+const OWN = { databricks: ['Databricks', 'Spark', 'MLflow'], snowflake: ['Snowflake'], pulumi: ['Pulumi'],  mongodb: ['MongoDB'], hashicorp: ['Terraform'], gitlab: ['CI/CD', 'GitLab CI'], datadog: ['Datadog', 'Observability'], grafanalabs: ['Grafana', 'Prometheus', 'Observability', 'OpenTelemetry'], dbtlabsinc: ['dbt'], dagsterlabs: ['Dagster'], anthropic: ['Claude', 'LLMs'], figma: ['Figma'], confluent: ['Kafka'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
 
 /** ads: [{ company, title, location, text }] -> { role: { place: { ads, employers, skills: { name: percent } } } } */
 export function count(ads) {
   const out = {};
-  for (const [role, title] of Object.entries(ROLES)) {
+  // Every ad is read once for its skills, however many roles it counts for.
+  const named = new Map(), skillsOf = (ad) => named.get(ad) ?? named.set(ad, new Set(Object.keys(SKILLS).filter((s) => SKILLS[s].test(ad.text)))).get(ad);
+  for (const [role, { title, not, names }] of Object.entries(ROLES)) {
     const unique = new Map();
     for (const ad of ads) {
-      if (!title.test(ad.title) || OTHER_JOB.test(ad.title)) continue;
+      if (!title.test(ad.title) || not.test(ad.title) || (names && !skillsOf(ad).has(names))) continue;
       const key = `${ad.company}|${ad.title.toLowerCase().replace(/\W+/g, ' ')}`;
-      if (!unique.has(key)) unique.set(key, { company: ad.company, places: new Set(), skills: new Set(Object.keys(SKILLS).filter((s) => SKILLS[s].test(ad.text))) });
+      if (!unique.has(key)) unique.set(key, { company: ad.company, places: new Set(), skills: skillsOf(ad) });
       for (const [place, isIn] of Object.entries(PLACES)) if (isIn(ad.location)) unique.get(key).places.add(place);
     }
     out[role] = {};
     for (const place of Object.keys(PLACES)) {
       const here = [...unique.values()].filter((a) => a.places.has(place)), by = Map.groupBy(here, (a) => a.company);
-      const skills = Object.keys(SKILLS).map((s) => {
+      // The skill that picked the ads is in all of them, so its share says nothing.
+      const skills = Object.keys(SKILLS).filter((s) => s !== names).map((s) => {
         const shares = [...by].filter(([c]) => !OWN[c]?.includes(s)).map(([, list]) => list.filter((a) => a.skills.has(s)).length / list.length);
         return [s, shares.length ? Math.round((100 * shares.reduce((a, b) => a + b, 0)) / shares.length) : 0];
       }).filter(([, p]) => p >= 3).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));

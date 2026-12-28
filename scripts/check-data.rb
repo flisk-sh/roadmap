@@ -118,13 +118,14 @@ end
 market = load("_data/market/published.yml")
 counted = JSON.parse(File.read(File.join(ROOT, "_data/market/counted.json")))
 role_ids = Array(roles["roles"]).map { |r| r["id"] }
-errors << "market: the counted and the published roles differ" unless counted["roles"].keys.sort == market["roles"].keys.sort
-counted["roles"].each do |rid, places|
-  errors << "market: unknown role #{rid}" unless role_ids.include?(rid)
-  (market["places"].select { |p| p["counted"] } + market["thin"]).each { |p| errors << "market #{rid}: #{p['id']} is not counted" unless places[p["id"]] }
-  market["places"].reject { |p| p["counted"] }.each do |p|
-    e = (market["roles"][rid] || {})[p["id"]] || {}
-    at = "market #{rid}/#{p['id']}"
+place_ids = market["places"].map { |p| p["id"] }
+(counted["roles"].keys + market["roles"].keys + market["about"].keys).uniq.each { |rid| errors << "market: unknown role #{rid}" unless role_ids.include?(rid) }
+(market["roles"].keys + market["about"].keys).uniq.each { |rid| errors << "market #{rid}: published but not counted" unless counted["roles"][rid] }
+counted["roles"].each { |rid, places| place_ids.each { |p| errors << "market #{rid}: #{p} is not counted" unless places[p] } }
+market["roles"].each do |rid, places|
+  places.each do |pid, e|
+    at = "market #{rid}/#{pid}"
+    errors << "#{at}: unknown place" unless place_ids.include?(pid)
     errors << "#{at}: url must start with https:// and hold no quotes, < > or spaces" unless e["url"].to_s.match?(%r{\Ahttps://[^"'<>\s]+\z})
     errors << "#{at}: read must be a day like \"2026-12-28\"" unless e["read"].to_s.match?(/\A\d{4}-\d\d-\d\d\z/)
     errors << "#{at}: unit must be ads or employers" unless %w[ads employers].include?(e["unit"])

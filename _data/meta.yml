@@ -33,7 +33,7 @@ views:
   - id: roles
     name: Roles
     title: Roles
-    blurb: "Pick a job. See the tools that job really uses: must have, every day, good to know."
+    blurb: "Pick a job. See what job ads ask for, by country, and the tools we suggest for the work."
     subtabs: roles
   - id: skills
     name: Skills

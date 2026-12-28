@@ -842,22 +842,25 @@
   var place = "us";
 
   function askedFor(r, id) {
-    var m = D.market, ours = m.counted.roles[r.id];
-    if (!ours) return null;
-    var p = m.published.places.filter(function (x) { return x.id === id; })[0];
-    if (!p.counted) return m.published.roles[r.id][id];
-    var c = ours[id];
-    return { n: c.ads, unit: "ads", employers: c.employers, read: m.counted.counted, skills: c.ads < m.published.least ? null : c.skills };
+    var m = D.market, own = m.counted.roles[r.id], other = m.published.roles[r.id] && m.published.roles[r.id][id];
+    if (other) return other;
+    if (!own || own[id].ads < m.published.least) return null;
+    return { n: own[id].ads, unit: "ads", employers: own[id].employers, about: m.published.about[r.id], read: m.counted.counted, skills: own[id].skills };
   }
 
   function marketPart(r, card) {
-    var m = D.market;
-    if (!m || !m.counted.roles[r.id]) return false;
-    var box = el("section", { class: "asks", "aria-label": "What job ads ask for" }, card);
+    var m = D.market, places = m.published.places.filter(function (p) { return askedFor(r, p.id); });
+    if (!places.length) {
+      el("p", { class: "asks-src", text: "Our own advice: too few job ads have this title to count." }, card);
+      return;
+    }
+    // A card without numbers for the chosen country shows its first one.
+    var here = places.some(function (p) { return p.id === place; }) ? place : places[0].id;
+    var box = el("section", { class: "asks", "aria-label": "What job ads ask for", "data-asks": r.id }, card);
     el("h4", { text: "What job ads ask for" }, box);
     var tabs = el("div", { class: "asks-places", role: "group", "aria-label": "Country or city" }, box);
-    m.published.places.forEach(function (p) {
-      var b = el("button", { type: "button", class: "asks-place", "aria-pressed": String(p.id === place), text: p.name }, tabs);
+    places.forEach(function (p) {
+      var b = el("button", { type: "button", class: "asks-place", "aria-pressed": String(p.id === here), text: p.name }, tabs);
       b.addEventListener("click", function () {
         place = p.id;
         render();
@@ -865,42 +868,34 @@
         if (again) again.focus({ preventScroll: true });
       });
     });
-    box.dataset.asks = r.id;
-    var a = askedFor(r, place);
-    if (!a.skills) {
-      el("p", { class: "asks-src", text: "Too few ads to say: we found " + a.n + ", and need " + m.published.least + "." }, box);
-    } else {
-      TIERS.forEach(function (t, i) {
-        var most = i ? TIERS[i - 1][2] : 101;
-        var names = Object.keys(a.skills).filter(function (s) { return a.skills[s] >= t[2] && a.skills[s] < most; });
-        if (!names.length) return;
-        // The long tail stays folded: the card is about what most employers want.
-        var into = box;
-        if (t[0] === "nice") {
-          into = el("details", { class: "asks-more" }, box);
-          el("summary", { text: "Good to know: " + names.length + " more, under 10%" }, into);
-        }
-        var row = el("div", { class: into === box ? "slot slot-" + t[0] : "" }, into);
-        if (into === box) el("span", { class: "slot-label", text: t[1] }, row);
-        var list = el("div", { class: "slot-items" }, row);
-        names.forEach(function (s) {
-          var ask = el("span", { class: "ask-skill", style: "--p:" + a.skills[s] + "%" }, list);
-          el("span", { text: s }, ask);
-          el("b", { text: a.skills[s] + "%" }, ask);
-        });
+    var a = askedFor(r, here);
+    TIERS.forEach(function (t, i) {
+      var most = i ? TIERS[i - 1][2] : 101;
+      var names = Object.keys(a.skills).filter(function (s) { return a.skills[s] >= t[2] && a.skills[s] < most; });
+      if (!names.length) return;
+      // The long tail stays folded: the card is about what most employers want.
+      var into = box;
+      if (t[0] === "nice") {
+        into = el("details", { class: "asks-more" }, box);
+        el("summary", { text: "Good to know: " + names.length + " more, under 10%" }, into);
+      }
+      var row = el("div", { class: into === box ? "slot slot-" + t[0] : "" }, into);
+      if (into === box) el("span", { class: "slot-label", text: t[1] }, row);
+      var list = el("div", { class: "slot-items" }, row);
+      names.forEach(function (s) {
+        var ask = el("span", { class: "ask-skill", style: "--p:" + a.skills[s] + "%" }, list);
+        el("span", { text: s }, ask);
+        el("b", { text: a.skills[s] + "%" }, ask);
       });
-      var src = el("p", { class: "asks-src" }, box);
-      src.appendChild(document.createTextNode(a.n.toLocaleString("en") + " " + a.unit + (a.employers ? " from " + a.employers + " employers" : "") + (a.about ? ", " + a.about : "") + ". "));
-      if (a.url) el("a", { href: a.url, target: "_blank", rel: "noopener", text: "Counted by " + a.by }, src);
-      else el("a", { href: "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: "Counted by us" }, src);
-      src.appendChild(document.createTextNode((a.url ? ", read on " : " on ") + a.read + "."));
-    }
-    m.published.thin.forEach(function (t) {
-      var n = m.counted.roles[r.id][t.id].ads;
-      if (t.in === place) el("p", { class: "asks-src", text: t.name + " alone: too few ads to say (we found " + n + ")." }, box);
     });
+    var src = el("p", { class: "asks-src" }, box);
+    src.appendChild(document.createTextNode(a.n.toLocaleString("en") + " " + a.unit + (a.employers ? " from " + a.employers + " employers" : "") + (a.about ? ": " + a.about : "") + ". "));
+    if (a.url) el("a", { href: a.url, target: "_blank", rel: "noopener", text: "Counted by " + a.by }, src);
+    else el("a", { href: "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: "Counted by us" }, src);
+    src.appendChild(document.createTextNode((a.url ? ", read on " : " on ") + a.read + "."));
+    var few = m.published.places.filter(function (p) { return !askedFor(r, p.id); });
+    if (few.length) el("p", { class: "asks-src", text: "Too few ads to show: " + few.map(function (p) { return p.name + " " + m.counted.roles[r.id][p.id].ads; }).join(", ") + "." }, box);
     el("h4", { text: "Tools we suggest for the work" }, card);
-    return true;
   }
 
   function renderRoles() {
@@ -912,7 +907,7 @@
       el("h3", { text: r.name }, head);
       el("p", { text: r.what }, head);
 
-      // The strip: which families this job leans on, weighted 3 / 2 / 1 for must have / daily / nice.
+      // The strip: which families this job leans on, weighted 3 / 2 / 1 for start with / then / later.
       var weight = {};
       [["core", 3], ["daily", 2], ["nice", 1]].forEach(function (k) {
         (r[k[0]] || []).forEach(function (id) { var t = BY_ID[id]; if (t) weight[t.fam] = (weight[t.fam] || 0) + k[1]; });
@@ -924,8 +919,8 @@
         el("span", { style: "--c:" + f.color + ";flex:" + weight[f.id], "data-tip": "text", "data-text": f.name + ": " + Math.round((weight[f.id] / total) * 100) + "% of this job's tools" }, strip);
       });
 
-      var counted = marketPart(r, card);
-      [["core", counted ? "Start with" : "Must have"], ["daily", counted ? "Then" : "Every day"], ["nice", counted ? "Later" : "Good to know"]].forEach(function (k) {
+      marketPart(r, card);
+      [["core", "Start with"], ["daily", "Then"], ["nice", "Later"]].forEach(function (k) {
         var ids = r[k[0]] || [];
         if (!ids.length) return;
         var row = el("div", { class: "slot slot-" + k[0] }, card);
@@ -1506,7 +1501,7 @@
     return location.origin + base + "/portfolio/?" + qs.join("&");
   }
 
-  // How well your ratings fit each role (assets/js/rolefit.js): must have counts 3, every day 2, good to know 1,
+  // How well your ratings fit each role (assets/js/rolefit.js): start with counts 3, then 2, later 1,
   // each scaled by your level out of 3, halved when you rated none of the role's key tools.
   function roleFit() {
     return RoadmapRoleFit.score((D.roles && D.roles.roles) || [], ME, function (id) { return !!BY_ID[id]; });
@@ -1615,7 +1610,7 @@
     html += '<ol class="pf-roles">' + fit.slice(1, 4).map(function (x) { return "<li>" + esc(x.r.name) + " <span>" + x.pct + "%</span></li>"; }).join("") + "</ol>";
     if (top.noKey) html += '<p class="pf-sub">None of your tools are key tools for ' + esc(top.r.name) + ", so this match is halved. Rate more tools for a sharper fit.</p>";
     if (top.gaps.length) {
-      html += '<p class="pf-sub">Must-haves to learn for ' + esc(top.r.name) + ":</p><div class=\"pf-gaps\">" +
+      html += '<p class="pf-sub">Learn first for ' + esc(top.r.name) + ":</p><div class=\"pf-gaps\">" +
         top.gaps.map(function (id) { return '<span class="tok" data-id="' + esc(id) + '" data-tip="tool" tabindex="0" style="--c:' + esc(FAM[BY_ID[id].fam].color) + '">' + (LOGO[id] ? logoSpan(id) : "<b>" + esc(BY_ID[id].sym) + "</b>") + "<span>" + esc(BY_ID[id].name) + "</span></span>"; }).join("") + "</div>";
     }
     html += '<h3 class="pf-sub">Your skill shape</h3>' + spiderSvg(shape, 280);

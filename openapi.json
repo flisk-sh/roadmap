@@ -446,37 +446,11 @@
                                   },
                                   "name": {
                                     "type": "string"
-                                  },
-                                  "counted": {
-                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name"
-                                ],
-                                "additionalProperties": false
-                              }
-                            },
-                            "thin": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "id": {
-                                    "type": "string"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  },
-                                  "in": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "id",
-                                  "name",
-                                  "in"
                                 ],
                                 "additionalProperties": false
                               }
@@ -531,13 +505,20 @@
                                   "additionalProperties": false
                                 }
                               }
+                            },
+                            "about": {
+                              "type": "object",
+                              "description": "Role to which ads were counted, for specialties that few titles name.",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
                             }
                           },
                           "required": [
                             "places",
-                            "thin",
                             "least",
-                            "roles"
+                            "roles",
+                            "about"
                           ],
                           "additionalProperties": false
                         }
