@@ -63,12 +63,9 @@ const US = /united states|\busa?\b|u\.s\.|san francisco|new york|\bnyc\b|seattle
 const ELSEWHERE = /bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|chennai|mumbai|delhi|berlin|munich|hamburg|cologne|frankfurt|stuttgart|canada|india|germany|israel/i;
 export const PLACES = {
   us: (l) => US.test(l) || STATE_NAMES.test(l) || (STATES.test(l) && !ELSEWHERE.test(l)),
-  'san-francisco': (l) => /san francisco|bay area|palo alto|mountain view|menlo park|san mateo|sunnyvale|santa clara|san jose|redwood city|\bSF\b/i.test(l),
   india: (l) => /\bindia\b|bengaluru|bangalore|hyderabad|pune|gurgaon|gurugram|noida|chennai|mumbai|\bdelhi\b/i.test(l),
-  bangalore: (l) => /bengaluru|bangalore/i.test(l),
   germany: (l) => /\bgermany\b|deutschland|berlin|munich|münchen|hamburg|cologne|köln|frankfurt|stuttgart|düsseldorf/i.test(l),
   china: (l) => /\bchina\b|beijing|shanghai|shenzhen|guangzhou|hangzhou|chengdu|北京|上海|深圳/i.test(l),
-  beijing: (l) => /beijing|北京/i.test(l),
 };
 
 export const SKILLS = {
@@ -103,9 +100,9 @@ export const SKILLS = {
 for (const name of ['Testcontainers', 'Flyway', 'Liquibase', 'Prisma', 'WireMock', 'Sentry', 'LocalStack', 'MinIO', 'pnpm', 'esbuild', 'Turborepo', 'npm', 'Rollup', 'Supabase', 'Gradle', 'Maven', 'Expo', 'Quarkus', 'Django', 'Laravel',
   'Alembic', 'Bicep', 'Dapr', 'Semantic Kernel', 'Crossplane', 'Backstage', 'Jaeger', 'Trivy', 'Terragrunt', 'Kustomize', 'OpenTofu', 'Podman', 'Snyk', 'Renovate', 'Dependabot', 'Claude Code', 'Codex', 'GitHub Copilot', 'Langfuse', 'LangSmith',
   'LiteLLM', 'Braintrust', 'Qdrant', 'Temporal', 'NestJS', 'Ollama', 'Lerna', 'Nx', 'AWS CDK', 'AWS SAM', 'HashiCorp Vault', 'Grafana Loki', 'Ruby on Rails', 'Docker Compose']) SKILLS[name] ??= new RegExp(`\\b${name}\\b`);
-Object.assign(SKILLS, { 'Ruby on Rails': /\brails\b/i, 'HashiCorp Vault': /\bVault\b/, 'Grafana Loki': /\bLoki\b/, 'GitHub Copilot': /\bCopilot\b/, 'Entity Framework Core': /entity framework/i });
+Object.assign(SKILLS, { 'Ruby on Rails': /\bRuby on Rails\b|\bRoR\b|\bRails\b/, 'HashiCorp Vault': /\bVault\b/, 'Grafana Loki': /\bLoki\b/, 'GitHub Copilot': /\bCopilot\b/, 'Entity Framework Core': /entity framework/i });
 // By board name in market-boards.json. A test keeps the two in step.
-export const OWN = { databricks: ['Databricks', 'Spark', 'MLflow'], pulumicorporation: ['Pulumi'], mongodb: ['MongoDB'], gitlab: ['CI/CD', 'GitLab CI'], datadog: ['Datadog', 'Observability'], grafanalabs: ['Grafana', 'Prometheus', 'Observability', 'OpenTelemetry'], anthropic: ['Claude', 'LLMs'], figma: ['Figma'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
+export const OWN = { databricks: ['Databricks', 'Spark', 'MLflow'], pulumicorporation: ['Pulumi'], mongodb: ['MongoDB'], gitlab: ['CI/CD', 'GitLab CI'], datadog: ['Datadog', 'Observability'], grafanalabs: ['Grafana', 'Prometheus', 'Observability', 'OpenTelemetry', 'Grafana Loki'], anthropic: ['Claude', 'Claude Code', 'LLMs'], figma: ['Figma'], upbound: ['Crossplane'], cockroachlabs: ['PostgreSQL'], vercel: ['Next.js'] };
 
 /** Role to the skill that picks its ads. */
 const NAMES = Object.fromEntries(Object.entries(ROLES).filter(([, r]) => r.names).map(([id, r]) => [id, r.names]));

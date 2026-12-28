@@ -14,7 +14,7 @@ test('every employer weighs the same, however many ads it has', () => {
 
 test('one title in two cities is one ad, in both places', () => {
   const r = count([ad('a', 'Back-end Engineer', 'San Francisco', 'Go'), ad('a', 'Back-end Engineer', 'Bengaluru, India', 'Go')])['backend-engineer'];
-  assert.deepEqual([r.us.ads, r['san-francisco'].ads, r.india.ads, r.bangalore.ads, r.china.ads], [1, 1, 1, 1, 0]);
+  assert.deepEqual([r.us.ads, r.india.ads, r.china.ads], [1, 1, 0]);
 });
 
 test('other jobs, everyday words and an employer\'s own product are not counted', () => {

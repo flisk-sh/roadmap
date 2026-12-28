@@ -10,16 +10,10 @@
 places:
   - id: us
     name: United States
-  - id: san-francisco
-    name: San Francisco
   - id: china
     name: China
-  - id: beijing
-    name: Beijing
   - id: india
     name: India
-  - id: bangalore
-    name: Bangalore
   - id: germany
     name: Germany
 # Fewer ads than this get no percentages.

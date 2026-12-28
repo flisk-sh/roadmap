@@ -12,9 +12,10 @@ containers, and those were not on the card at all, because the site lists develo
 The card keeps its design: icons, colors, stars and rows. A chip gets the share of job ads that name it, and one row of country buttons above the cards
 switches all of them. A first version put a separate list on the card; the owner took it back the same day, because it replaced a design that worked.
 
-- The share picks the row: **must have** from 25%, **every day** from 10%, **good to know** below that. Our own tools that ads rarely name stay on the card, under good to know, without a share.
+- The share picks the row: **must have** from 25%, **every day** from 10%, **good to know** below that. Our own tools that ads rarely name stay on the card, under good to know, without a share. Where the numbers are copied from a published
+  top list, a tool that is not in it stays in its row, because the list says nothing about it.
 - Languages, clouds and databases that ads name join the tools: at most six must-haves, five every day and three good to know. `_data/market/skills.yml` says how each is drawn. Ideas such as "distributed systems" are counted and not drawn.
-- The countries are the United States, China, India and Germany.
+- The countries are the United States, China, India and Germany. No cities: too few ads, and the owner wants countries only.
 - Fewer than 50 ads give no percentages: the card shows our own list and says so.
 - A specialty that few titles name, such as Java or Kubernetes, is counted from the ads that name it, and the card says so.
 

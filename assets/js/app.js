@@ -821,14 +821,14 @@
     (D.skills || []).forEach(function (sk) { SKILL_BY_ID[sk.id] = sk; });
   }
 
-  function roleTools(r) {
-    return [].concat(r.core || [], r.daily || [], r.nice || []);
-  }
+  // A language, cloud or database from the ads has no tool page: only its name can match.
+  function skillMatches(x) { return !state.q || x.name.toLowerCase().indexOf(state.q.toLowerCase()) !== -1; }
   function roleMatches(r) {
     if (!state.q) return true;
     var q = state.q.toLowerCase();
     if ((r.name + " " + r.what).toLowerCase().indexOf(q) !== -1) return true;
-    return roleTools(r).some(function (id) { var t = BY_ID[id]; return t && matches(t); });
+    var rows = roleRows(r, askedFor(r, place));
+    return ["core", "daily", "nice"].some(function (k) { return rows[k].some(function (x) { return x.tool ? matches(x.tool) : skillMatches(x); }); });
   }
   function roleTip(r) {
     var g = (D.roles.groups || []).filter(function (x) { return x.id === r.group; })[0];
@@ -844,7 +844,7 @@
     var m = D.market, own = m.counted.roles[r.id], other = m.published.roles[r.id] && m.published.roles[r.id][id];
     if (other) return other;
     if (!own || own[id].ads < m.published.least) return null;
-    return { n: own[id].ads, unit: "ads", about: m.published.about[r.id], read: m.counted.counted, skills: own[id].skills };
+    return { n: own[id].ads, unit: "ads", employers: own[id].employers, about: m.published.about[r.id], read: m.counted.counted, skills: own[id].skills };
   }
 
   // The rows of a card: our tools, plus the languages, clouds and databases that ads name, each in the row its share puts it in.
@@ -856,7 +856,9 @@
     if (asked) {
       var byName = {}, extra = [];
       Object.keys(BY_ID).forEach(function (id) { byName[BY_ID[id].name] = id; });
-      Object.keys(own).forEach(function (id) { own[id].row = "nice"; });
+      // Our own count looked for the tools, so one without a share is rarely named. A published count lists only its
+      // most named skills and says nothing about the rest: those stay in their row.
+      if (!asked.url) Object.keys(own).forEach(function (id) { own[id].row = "nice"; });
       Object.keys(asked.skills).forEach(function (name) {
         var s = D.market.skills[name], id = (s && s.tool) || byName[name], p = asked.skills[name];
         if (id && own[id]) { own[id].p = Math.max(p, own[id].p || 0); return; }
@@ -922,7 +924,7 @@
         var list = el("div", { class: "slot-items" }, row);
         rows[k[0]].forEach(function (x) {
           var key = (r.key || []).indexOf(x.id) !== -1;
-          var at = { class: "tok" + (key ? " is-key" : "") + (x.tool ? (matches(x.tool) ? "" : " is-dim") : " tok-skill"), style: "--c:" + FAM[x.fam].color };
+          var at = { class: "tok" + (key ? " is-key" : "") + (x.tool ? (matches(x.tool) ? "" : " is-dim") : " tok-skill" + (skillMatches(x) ? "" : " is-dim")), style: "--c:" + FAM[x.fam].color };
           if (x.tool) { at["data-id"] = x.id; at["data-tip"] = "tool"; at.tabindex = 0; }
           var tok = el("span", at, list);
           if (LOGO[x.logo]) tok.innerHTML = logoSpan(x.logo); else el("b", { text: x.sym }, tok);
@@ -945,7 +947,7 @@
       var src = el("p", { class: "role-src" }, card);
       if (!asked) src.textContent = "Our own list. Too few job ads in " + (place === "us" ? "the " : "") + from + " to count.";
       else {
-        src.appendChild(document.createTextNode("% of " + asked.n.toLocaleString("en") + " " + asked.unit + " in " + (place === "us" ? "the " : "") + from + (asked.about ? ": " + asked.about : "") + ". Counted by "));
+        src.appendChild(document.createTextNode("% of " + asked.n.toLocaleString("en") + " " + asked.unit + (asked.employers ? " from " + asked.employers + " employers" : "") + " in " + (place === "us" ? "the " : "") + from + (asked.about ? ": " + asked.about : "") + ". Counted by "));
         el("a", { href: asked.url || "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: asked.by || "us" }, src);
         src.appendChild(document.createTextNode(", " + asked.read + "."));
       }
