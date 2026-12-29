@@ -964,7 +964,7 @@
       else {
         src.appendChild(document.createTextNode(T(asked.employers ? "% of {n} {unit} from {employers} employers in {place}" : "% of {n} {unit} in {place}",
           { n: asked.n.toLocaleString("en"), unit: T(asked.unit), employers: asked.employers, place: where }) + (asked.about ? T(": ") + asked.about : "") + T(". Counted by ")));
-        el("a", { href: asked.url || "https://github.com/flisk-sh/roadmap/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: asked.by || T("us") }, src);
+        el("a", { href: asked.url || "https://github.com/flisk-sh/awesome-devtools/blob/main/docs/adr/0002-role-cards-show-what-job-ads-ask-for.md", target: "_blank", rel: "noopener", text: asked.by || T("us") }, src);
         src.appendChild(document.createTextNode(T(", ") + asked.read + T(".")));
       }
     });

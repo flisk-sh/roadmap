@@ -1,4 +1,4 @@
-Contact: https://github.com/flisk-sh/roadmap/security/advisories/new
+Contact: https://github.com/flisk-sh/awesome-devtools/security/advisories/new
 Expires: 2027-10-24T00:00:00.000Z
 Policy: https://github.com/flisk-sh/flisk-cli/blob/main/.github/SECURITY.md
 Preferred-Languages: en
