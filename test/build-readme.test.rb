@@ -29,7 +29,7 @@ class BuildReadmeTest < Minitest::Test
 
   def add_tool(ring: "adopt")
     File.open(File.join(@root, "_data/tools/foundations.yml"), "a") do |f|
-      f.puts "- {id: aaa-pipe, name: AAA | Pipe, sym: Zzq, cat: Package managers, tagline: Uses a | sign, url: 'https://example.com/a', license: oss, ring: #{ring}, evidence: 'https://example.com'}"
+      f.puts "", "- {id: aaa-pipe, name: AAA | Pipe, sym: Zzq, cat: Package managers, tagline: Uses a | sign, url: 'https://example.com/a', license: oss, ring: #{ring}, evidence: 'https://example.com'}"
     end
   end
 
