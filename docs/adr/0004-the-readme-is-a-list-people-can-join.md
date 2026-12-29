@@ -18,13 +18,15 @@ Lists of developer tools do get pull requests. In the 30 days before this decisi
 
 ## How the list stays fresh
 
-After a merge, and every Monday, the job `readme` in `site.yml` writes the list with the week's stars. `main` takes only commits that GEL has passed, so the job puts its commit on the branch `bot/readme`, starts GEL there and moves `main` to that same commit when GEL is green.
+After a merge, and every Monday, the job `readme` in `site.yml` writes the list with the week's stars and puts it on the branch `bot/readme`. From there the `tool-list` change of [GEL's batch](https://github.com/flisk-sh/gel/blob/main/docs/batch-branch.md) brings it to `main` in a pull request, every six hours, the way it does for awesome-browser-games.
+
+The job cannot do the last step itself. `main` takes only commits that GEL has passed, and GitHub refused a commit from the job even after GEL had passed it on `bot/readme` (tried on December 29, 2026). GitHub Actions may not open pull requests in this repository either.
 
 ## What else we looked at
 
 - **One file for each tool**, as in awesome-mcp-servers. It allows a link with a filled-in example, but the site, its checks and other repositories read one file for each family. Worth another look if two pull requests often conflict.
 - **The contributor runs the script.** It needs a clone and Ruby, and that is a chore for one line.
-- **Let the job skip the check on `main`.** It needs an exception in the rules of the repository, for a job that does not need one.
+- **Let the job skip the check on `main`.** It needs an exception in the rules of the repository, and every workflow here would get it.
 
 ## What to look at
 

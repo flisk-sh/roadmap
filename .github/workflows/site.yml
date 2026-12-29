@@ -98,16 +98,15 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
-  # Writes the list in README.md, so that a contributor never has to (docs/adr/0004).
+  # Writes the list in README.md on the branch bot/readme, so that a contributor never has to. main takes only commits that
+  # GEL passed in a pull request, so GEL's batch brings the list from there to main (docs/adr/0004).
   readme:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build # it saves the week's GitHub signals, which this job reads
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write # commits README.md
-      actions: write # starts GEL on that commit
-      checks: read # waits for GEL
+      contents: write # the branch bot/readme
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: week
@@ -120,9 +119,8 @@ jobs:
             _data/github.json
             _data/skill_repos.json
           key: github-signals-${{ steps.week.outputs.week }}-${{ hashFiles('_data/tools/*.yml', '_data/skills/*.yml', 'scripts/fetch-github.rb') }}
-      - name: Write README.md, and commit it when GEL is green
+      - name: Write README.md on the branch bot/readme
         env:
-          GH_TOKEN: ${{ github.token }}
           HIT: ${{ steps.signals.outputs.cache-hit }}
         run: |
           if [ "$HIT" != true ]; then echo "::notice::No GitHub signals for this week, so README.md stays as it is."; exit 0; fi
@@ -131,18 +129,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "docs: README.md from _data/tools" -- README.md
-          sha=$(git rev-parse HEAD)
-          # main takes only a commit that GEL has passed. So GEL checks this one on a branch of its own first.
-          git push --force origin "HEAD:refs/heads/bot/readme"
-          gh workflow run gel.yml --ref bot/readme
-          result=""
-          for _ in $(seq 40); do
-            sleep 15
-            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "gel / GEL guards")][0].conclusion // ""')
-            [ -n "$result" ] && break
-          done
-          if [ "$result" != success ]; then echo "::error::GEL on the new README.md: ${result:-no answer in 10 minutes}"; exit 1; fi
-          git fetch --quiet origin main
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then echo "::notice::main has moved on. Its own run writes README.md."; exit 0; fi
-          git push origin HEAD:refs/heads/main
-          git push origin --delete bot/readme
+          git push --force origin HEAD:refs/heads/bot/readme
