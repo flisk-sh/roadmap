@@ -36,6 +36,10 @@ Add it to the family file it fits best, and check it against the section above f
 
 The criteria and ring rules are in `_data/rubric.yml`. Read them literally: a criterion is met or it is not.
 
+You can do all of this in your browser: [README.md](README.md#add-your-tool) has the links. The list in `README.md` is made from these files after the merge, so do not change it yourself.
+
+We say no to a tool that does not fit the section above, and we ask for a change when `ring`, `dx` or `parity` say more than the tool's own docs do.
+
 ## Add a logo
 
 Drop `<tool id>.svg` (a single-color mark, for example from [Simple Icons](https://simpleicons.org)) or a small `<tool id>.png` into `assets/logos/`. It shows up on its own. See [LOGOS.md](LOGOS.md) for the rules. A tool without a logo shows its symbol.
