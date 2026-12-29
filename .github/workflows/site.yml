@@ -125,8 +125,10 @@ jobs:
         run: |
           if [ "$HIT" != true ]; then echo "::notice::No GitHub signals for this week, so README.md stays as it is."; exit 0; fi
           ruby scripts/build-readme.rb
-          git diff --quiet -- README.md && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "docs: README.md from _data/tools" -- README.md
+          # Always push, also with nothing to change: an old bot/readme would put an old list back on main.
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "docs: README.md from _data/tools" -- README.md
+          fi
           git push --force origin HEAD:refs/heads/bot/readme
