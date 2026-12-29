@@ -13,7 +13,7 @@ lang: en
 url: "https://roadmap.flisk.si"
 baseurl: ""
 
-repo_url: "https://github.com/flisk-sh/roadmap"
+repo_url: "https://github.com/flisk-sh/awesome-devtools"
 
 markdown: kramdown
 
