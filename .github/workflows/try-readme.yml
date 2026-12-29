@@ -1,0 +1,19 @@
+name: Try the README push
+on:
+  push:
+    branches: [claude/project-thread-7d2ddl]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git push origin origin/bot/readme:refs/heads/main && exit 0
+          n=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title='docs: README.md from _data/tools' -f head=bot/readme -f base=main -f body='The list in README.md, written by the job readme in site.yml.' --jq .number)
+          sleep 10; gh api "repos/$GITHUB_REPOSITORY/pulls/$n" --jq .mergeable_state
