@@ -22,7 +22,7 @@ This is the list behind the [DevEx Roadmap](https://roadmap.flisk.si), where you
 
 ## Package & build
 
-Package managers, version managers, build tools and task runners. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/foundations.yml) · [See them on the radar](https://roadmap.flisk.si/radar/foundations/)
+Package managers, version managers, build tools and task runners. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/foundations.yml) · [See them on the radar](https://roadmap.flisk.si/radar/foundations/)
 
 ### Package managers
 
@@ -107,7 +107,7 @@ Package managers, version managers, build tools and task runners. [Add a tool he
 
 ## Containers & clusters
 
-Container runtimes, Compose, local Kubernetes and image builders. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/containers.yml) · [See them on the radar](https://roadmap.flisk.si/radar/containers/)
+Container runtimes, Compose, local Kubernetes and image builders. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/containers.yml) · [See them on the radar](https://roadmap.flisk.si/radar/containers/)
 
 ### Container runtimes
 
@@ -180,7 +180,7 @@ Container runtimes, Compose, local Kubernetes and image builders. [Add a tool he
 
 ## Inner loop
 
-Live-update loops, process runners, Kubernetes dev tools and cluster bridges. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/inner-loop.yml) · [See them on the radar](https://roadmap.flisk.si/radar/inner-loop/)
+Live-update loops, process runners, Kubernetes dev tools and cluster bridges. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/inner-loop.yml) · [See them on the radar](https://roadmap.flisk.si/radar/inner-loop/)
 
 ### Live-update loops
 
@@ -268,7 +268,7 @@ Live-update loops, process runners, Kubernetes dev tools and cluster bridges. [A
 
 ## Dev environments
 
-Reproducible shells, dev containers and cloud workspaces. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/environments.yml) · [See them on the radar](https://roadmap.flisk.si/radar/environments/)
+Reproducible shells, dev containers and cloud workspaces. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/environments.yml) · [See them on the radar](https://roadmap.flisk.si/radar/environments/)
 
 ### Reproducible shells
 
@@ -329,7 +329,7 @@ Reproducible shells, dev containers and cloud workspaces. [Add a tool here](http
 
 ## Monorepos & frameworks
 
-Monorepo tools, app frameworks with a local story and scaffolders. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/frameworks.yml) · [See them on the radar](https://roadmap.flisk.si/radar/frameworks/)
+Monorepo tools, app frameworks with a local story and scaffolders. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/frameworks.yml) · [See them on the radar](https://roadmap.flisk.si/radar/frameworks/)
 
 ### Monorepo tools
 
@@ -394,7 +394,7 @@ Monorepo tools, app frameworks with a local story and scaffolders. [Add a tool h
 
 ## Local services & data
 
-Cloud emulators, local backends, mocks, tunnels, ORMs and migrations. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/services.yml) · [See them on the radar](https://roadmap.flisk.si/radar/services/)
+Cloud emulators, local backends, mocks, tunnels, ORMs and migrations. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/services.yml) · [See them on the radar](https://roadmap.flisk.si/radar/services/)
 
 ### Cloud emulators
 
@@ -478,7 +478,7 @@ Cloud emulators, local backends, mocks, tunnels, ORMs and migrations. [Add a too
 
 ## AI & agents
 
-Agent frameworks, MCP and agent tools, coding agents, local models and LLM observability. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/agents.yml) · [See them on the radar](https://roadmap.flisk.si/radar/agents/)
+Agent frameworks, MCP and agent tools, coding agents, local models and LLM observability. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/agents.yml) · [See them on the radar](https://roadmap.flisk.si/radar/agents/)
 
 ### Agent frameworks
 
@@ -599,7 +599,7 @@ Agent frameworks, MCP and agent tools, coding agents, local models and LLM obser
 
 ## Platform
 
-Infrastructure as code, developer portals, CI/CD, GitOps, observability and secrets. [Add a tool here](https://github.com/flisk-sh/roadmap/edit/main/_data/tools/platform.yml) · [See them on the radar](https://roadmap.flisk.si/radar/platform/)
+Infrastructure as code, developer portals, CI/CD, GitOps, observability and secrets. [Add a tool here](https://github.com/flisk-sh/awesome-devtools/edit/main/_data/tools/platform.yml) · [See them on the radar](https://roadmap.flisk.si/radar/platform/)
 
 ### Infrastructure as code
 
