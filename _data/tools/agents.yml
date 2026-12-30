@@ -472,7 +472,7 @@
   license: freemium
   ring: assess
   evidence: https://github.com/swswordholy-tech/AgentsChat/releases
-  dx: [one-command, ui, docs, cross-platform, offline, agent-ready]
+  dx: [one-command, ui, docs, cross-platform, agent-ready]
   parity: [state]
   note: Less than a year old; Apache-2.0 local mini-server, optional hosted relay free to 10 agents.
 
