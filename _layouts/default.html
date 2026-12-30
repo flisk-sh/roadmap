@@ -104,7 +104,7 @@
         Wrong dot? <a href="{{ site.repo_url }}/blob/main/CONTRIBUTING.md" rel="noopener">Fix it on GitHub</a>.
         Commands side by side: <a href="https://cmd.flisk.si" rel="noopener">cmd.flisk.si</a>. Add a tool to your stack: <a class="fl" href="https://tools.flisk.si/" rel="noopener"><img src="https://tools.flisk.si/favicon.ico" alt="" width="14" height="14" loading="lazy">tools.flisk.si</a>.
         Made a cheat sheet about an IT topic? <a href="https://learn.flisk.si/teach" rel="noopener">Create your course</a> on Flisk Learn.
-        Privacy: the typeface Flisk Sans loads from GitHub (the stylesheet from flisk.si), so GitHub receives your IP address.
+        Privacy: the typeface Flisk Sans loads from GitHub (the stylesheet from flisk.si), so GitHub receives your IP address. A README that you open is asked from GitHub by your browser, and its pictures may load from the sites its author chose.
         {%- endif %}
       </p>
       <p><a href="https://devhunt.org/tool/devex-roadmap" target="_blank" rel="noopener" title="DevEx Roadmap on DevHunt"><img src="https://devhunt.org/badge/devex-roadmap.svg" alt="DevEx Roadmap - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p>
@@ -133,6 +133,7 @@
   {%- if cur_view %}
   <script src="{{ '/assets/js/scan.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   <script src="{{ '/assets/js/rolefit.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  <script src="{{ '/assets/js/readme.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   <script src="{{ '/assets/js/app.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   {%- endif %}
 </body>

@@ -242,6 +242,25 @@
       : "";
     return '<p class="tt-gh">' + bits.join(" · ") + "</p>" + warn;
   }
+  // Three tools like this one (docs/adr/0005): the same category first, then the same family; the higher ring and more stars first.
+  function similarTools(t) {
+    var order = D.rubric.rings.map(function (r) { return r.id; });
+    var rank = function (x) { return order.indexOf(x.ring); };
+    var stars = function (x) { var g = gh(x); return g ? g.stars : 0; };
+    var near = function (x) { return x.cat === t.cat ? 0 : 1; };
+    return TOOLS.filter(function (x) { return x !== t && x.fam === t.fam; })
+      .sort(function (a, b) { return near(a) - near(b) || rank(a) - rank(b) || stars(b) - stars(a); })
+      .slice(0, 3);
+  }
+  function similarLine(t) {
+    var list = similarTools(t).filter(function (x) { return safeUrl(x.url); });
+    if (!list.length) return "";
+    return '<p class="tt-similar"><span>' + T("Similar") + "</span>" +
+      list.map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"' + OPEN_TOOL + ' title="' + esc(x.tagline) + '">' + esc(x.name) + "</a>"; }).join("") + "</p>";
+  }
+  function readmeButton(t) {
+    return /^[\w.-]+\/[\w.-]+$/.test(t.repo || "") ? '<p class="tt-similar"><button type="button" class="readme" data-repo="' + esc(t.repo) + '" data-name="' + esc(t.name) + '">README</button></p>' : "";
+  }
   function toolTip(t) {
     var f = FAM[t.fam];
     var r = ringOf(t.ring);
@@ -260,7 +279,9 @@
       ghLine(t) +
       '<p class="tt-meta">#' + t.n + " · " + esc(D.rubric.licenses[t.license] || t.license) + (t.repo ? " · " + esc(t.repo) : "") + "</p>" +
       pickLine(t) +
-      links([["Site", t.url], ["GitHub", /^[\w.-]+\/[\w.-]+$/.test(t.repo || "") ? "https://github.com/" + t.repo : ""], ["Evidence", t.evidence], ["Commands", cmdUrl([t.id])], ["Badge", badgeUrl(t)], ["Edit", editUrl(t)], ["Report", reportUrl(t)]])
+      links([["Site", t.url], ["GitHub", /^[\w.-]+\/[\w.-]+$/.test(t.repo || "") ? "https://github.com/" + t.repo : ""], ["Evidence", t.evidence], ["Commands", cmdUrl([t.id])], ["Badge", badgeUrl(t)], ["Edit", editUrl(t)], ["Report", reportUrl(t)]]) +
+      similarLine(t) +
+      readmeButton(t)
     );
   }
 
