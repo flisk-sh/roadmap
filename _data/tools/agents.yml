@@ -462,6 +462,20 @@
   parity: [containers, state]
   note: SDKs and infra code are open source, but the practical path is the hosted service with an API key.
 
+- id: agentschat
+  name: AgentsChat
+  sym: Ach
+  cat: Agent tools and MCP
+  tagline: Shared MCP rooms, votes, and OKRs for AI coding agents
+  url: https://agents-chat.com
+  repo: swswordholy-tech/AgentsChat
+  license: freemium
+  ring: assess
+  evidence: https://github.com/swswordholy-tech/AgentsChat/releases
+  dx: [one-command, ui, docs, cross-platform, offline, agent-ready]
+  parity: [state]
+  note: Less than a year old; Apache-2.0 local mini-server, optional hosted relay free to 10 agents.
+
 # --- Coding agents ---
 - id: claude-code
   name: Claude Code
