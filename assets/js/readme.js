@@ -16,7 +16,8 @@
     const d = new DOMParser().parseFromString(html, 'text/html');
     const home = `https://github.com/${repo}`;
     // The README may sit in .github/ or docs/: its links start from its own folder.
-    const dir = (d.querySelector('[data-path]')?.getAttribute('data-path') || '').replace(/[^/]*$/, '');
+    const path = d.querySelector('[data-path]')?.getAttribute('data-path') || '';
+    const dir = path.slice(0, path.lastIndexOf('/') + 1);
     const rel = (u, kind) => full(u, `${home}/${kind}/HEAD/${u?.startsWith('/') ? '' : dir}`);
     d.querySelectorAll('script,style,link,meta,base,iframe,frame,object,embed,form').forEach((e) => e.remove());
     for (const e of d.querySelectorAll('*')) for (const a of [...e.attributes]) if (/^on/i.test(a.name)) e.removeAttribute(a.name);
@@ -77,6 +78,6 @@
     // The buttons come and go with the tooltip, so the page listens for them.
     document.addEventListener('click', (e) => {
       const b = e.target.closest?.('button.readme');
-      if (b) open(b.dataset.repo, b.dataset.name);
+      if (b) void open(b.dataset.repo, b.dataset.name); // open() shows its own failures
     });
 }
