@@ -491,6 +491,20 @@
   parity: []
   note: Closed source despite the public repo; needs a Claude subscription or API billing.
 
+- id: claude-kk
+  name: claude-kk
+  sym: Kk
+  cat: Coding agents
+  tagline: One-click desktop setup client for Claude Code
+  url: https://github.com/kk43994/claude-kk
+  repo: kk43994/claude-kk
+  license: oss
+  ring: assess
+  evidence: https://github.com/kk43994/claude-kk
+  dx: [ui]
+  parity: []
+  note: Brand new (Dec 2026); you sign in with your own Anthropic account, no bundled account or endpoint.
+
 - id: codex
   name: Codex
   sym: Cx
