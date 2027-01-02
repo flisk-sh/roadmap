@@ -1182,3 +1182,17 @@
   dx: [one-command, zero-config, ui, docs, cross-platform, offline, light]
   parity: []
   note: Less than a year old; a sizing guide, not a benchmark of answer quality.
+
+- id: neomundi-n8n
+  name: NeoMundi n8n connector
+  sym: Nmu
+  cat: LLM observability
+  tagline: Compare recorded steps across agent missions
+  url: https://github.com/neomundi-io/n8n-nodes-neomundi
+  repo: neomundi-io/n8n-nodes-neomundi
+  license: oss
+  ring: trial
+  evidence: https://github.com/neomundi-io/n8n-nodes-neomundi/blob/f6fb7e6b9d3621b271d114a2583435dce0dba342/examples/02_mission_passes.json
+  dx: [offline]
+  parity: []
+  note: Fixed-input replay runs locally. Live measurements need a hosted API account.
